@@ -1,0 +1,1327 @@
+[
+  {
+    "personId": "p01",
+    "version": 1,
+    "state": "published",
+    "theme": {
+      "palette": "newsprint",
+      "typePairing": "avenir-lora",
+      "background": {
+        "mode": "flat"
+      },
+      "motion": "drift",
+      "cursor": "default"
+    },
+    "placement": "stack",
+    "blocks": [
+      {
+        "id": "b1",
+        "type": "statement",
+        "text": "I design the part of the service nobody sees until it breaks."
+      },
+      {
+        "id": "b2",
+        "type": "portrait",
+        "mediaId": "m-p01-1",
+        "alt": "Photo of Rosalind"
+      },
+      {
+        "id": "b3",
+        "type": "work",
+        "workId": "w01-a"
+      },
+      {
+        "id": "b4",
+        "type": "work",
+        "workId": "w01-b"
+      },
+      {
+        "id": "b5",
+        "type": "work",
+        "workId": "w01-c"
+      },
+      {
+        "id": "b6",
+        "type": "work",
+        "workId": "w01-d"
+      },
+      {
+        "id": "b7",
+        "type": "work",
+        "workId": "w01-e"
+      },
+      {
+        "id": "b8",
+        "type": "work",
+        "workId": "w01-f"
+      },
+      {
+        "id": "b9",
+        "type": "whyHere",
+        "promptId": "a-day",
+        "text": "A Tuesday in 2019. A client VP asked us to skip research to save two weeks. Gus said no on the call, before I could. Then he told them what we'd cut instead. I'd never seen a boss spend his own capital on my method.",
+        "answerThemeIds": [
+          "room-to-say-no"
+        ]
+      },
+      {
+        "id": "b10",
+        "type": "whyHere",
+        "promptId": "hard-here",
+        "text": "The staffing changes fast. You can be on a hospital project in March and a bank in May. Some people love that. I needed two years to stop treating every roll-off as a breakup.",
+        "answerThemeIds": [
+          "the-hard-parts"
+        ]
+      },
+      {
+        "id": "b11",
+        "type": "whyHere",
+        "promptId": "who-helped",
+        "text": "Theo Marchetti, on my first project. He cut my leaflet in half and then in half again, and he sat with me while I did it so it didn't feel like punishment.",
+        "answerThemeIds": []
+      },
+      {
+        "id": "b12",
+        "type": "askMe",
+        "chips": [
+          "Overnight research",
+          "Laminated cards",
+          "Saying no to a VP",
+          "Service blueprints that fit on one page"
+        ]
+      },
+      {
+        "id": "b13",
+        "type": "currently",
+        "text": "Reading a 1970s maintenance manual for a printing press. For fun."
+      },
+      {
+        "id": "b14",
+        "type": "colleagueNote",
+        "fromPersonId": "p07",
+        "text": "Rosalind will find the one person in the building who actually knows how it works, usually by 9 a.m.",
+        "approved": true
+      },
+      {
+        "id": "b15",
+        "type": "colleagueNote",
+        "fromPersonId": "p18",
+        "text": "She taught me to draw the phone calls, not the screens.",
+        "approved": true
+      },
+      {
+        "id": "b16",
+        "type": "media",
+        "mediaIds": [
+          "m-p01-39",
+          "m-p01-40",
+          "m-p01-41"
+        ],
+        "treatment": {
+          "id": "pile",
+          "props": {}
+        },
+        "caption": "Things from the last two years"
+      },
+      {
+        "id": "b17",
+        "type": "elsewhere",
+        "links": [
+          {
+            "label": "Writing",
+            "url": "https://medium.com/@example-rachterberg"
+          }
+        ]
+      }
+    ],
+    "updatedAt": "2026-11-20T15:00:00.000Z",
+    "publishedAt": "2026-11-21T15:00:00.000Z"
+  },
+  {
+    "personId": "p02",
+    "version": 1,
+    "state": "published",
+    "theme": {
+      "palette": "chalk",
+      "typePairing": "lora-solo",
+      "background": {
+        "mode": "flat"
+      },
+      "motion": "still",
+      "cursor": "default"
+    },
+    "placement": "stack",
+    "blocks": [
+      {
+        "id": "b18",
+        "type": "statement",
+        "text": "New here. Ask me in six months."
+      }
+    ],
+    "updatedAt": "2026-11-20T15:00:00.000Z",
+    "publishedAt": "2026-11-21T15:00:00.000Z"
+  },
+  {
+    "personId": "p03",
+    "version": 1,
+    "state": "published",
+    "theme": {
+      "palette": "lagoon",
+      "typePairing": "lora-avenir",
+      "background": {
+        "mode": "flat"
+      },
+      "motion": "drift",
+      "cursor": "default"
+    },
+    "placement": "stack",
+    "blocks": [
+      {
+        "id": "b19",
+        "type": "statement",
+        "text": "Legal says no until you show them the sentence. So I show them the sentence."
+      },
+      {
+        "id": "b20",
+        "type": "portrait",
+        "mediaId": "m-p03-2",
+        "alt": "Photo of Maximiliana"
+      },
+      {
+        "id": "b21",
+        "type": "work",
+        "workId": "w03-a"
+      },
+      {
+        "id": "b22",
+        "type": "whyHere",
+        "promptId": "not-in-title",
+        "text": "I run a reading group for compliance people at three clients. It started as a joke. Now they bring snacks.",
+        "answerThemeIds": [
+          "mixed-teams"
+        ]
+      },
+      {
+        "id": "b23",
+        "type": "askMe",
+        "chips": [
+          "Reading grade",
+          "Disclosures",
+          "Working with lawyers",
+          "Hyphenated surnames on forms"
+        ]
+      },
+      {
+        "id": "b24",
+        "type": "currently",
+        "text": "Collecting forms that ask for your name in more than one box."
+      }
+    ],
+    "updatedAt": "2026-11-20T15:00:00.000Z",
+    "publishedAt": "2026-11-21T15:00:00.000Z"
+  },
+  {
+    "personId": "p04",
+    "version": 1,
+    "state": "published",
+    "theme": {
+      "palette": "ink",
+      "typePairing": "avenir-solo",
+      "background": {
+        "mode": "photo",
+        "mediaId": "m-p04-42"
+      },
+      "motion": "parallax",
+      "cursor": "spotlight"
+    },
+    "placement": "stack",
+    "blocks": [
+      {
+        "id": "b25",
+        "type": "media",
+        "mediaIds": [
+          "m-p04-43",
+          "m-p04-44"
+        ],
+        "treatment": {
+          "id": "scrub",
+          "props": {}
+        }
+      },
+      {
+        "id": "b26",
+        "type": "statement",
+        "text": "I take pictures of places where software meets weather."
+      },
+      {
+        "id": "b27",
+        "type": "work",
+        "workId": "w04-a"
+      },
+      {
+        "id": "b28",
+        "type": "media",
+        "mediaIds": [
+          "m-p04-45",
+          "m-p04-46"
+        ],
+        "treatment": {
+          "id": "lens",
+          "props": {}
+        },
+        "caption": "Same place, eleven hours apart"
+      },
+      {
+        "id": "b29",
+        "type": "whyHere",
+        "promptId": "better-at",
+        "text": "Arguing for the edge case. Hannah taught me to bring the one user who breaks the design to the critique, by name, every time.",
+        "answerThemeIds": [
+          "mixed-teams"
+        ]
+      },
+      {
+        "id": "b30",
+        "type": "currently",
+        "text": "Shooting a roll of film a week, mostly of loading docks."
+      }
+    ],
+    "updatedAt": "2026-11-20T15:00:00.000Z",
+    "publishedAt": "2026-11-21T15:00:00.000Z"
+  },
+  {
+    "personId": "p05",
+    "version": 1,
+    "state": "published",
+    "theme": {
+      "palette": "newsprint",
+      "typePairing": "avenir-lora",
+      "background": {
+        "mode": "grain"
+      },
+      "motion": "drift",
+      "cursor": "trail",
+      "accent": "#1F3DB8"
+    },
+    "placement": "stack",
+    "blocks": [
+      {
+        "id": "b31",
+        "type": "object",
+        "mediaId": "m-p05-47",
+        "alt": "Illustrated whale in a yellow raincoat"
+      },
+      {
+        "id": "b32",
+        "type": "statement",
+        "text": "Δεν σχεδιάζω λογότυπα. I draw the thing people point at when they're lost."
+      },
+      {
+        "id": "b33",
+        "type": "media",
+        "mediaIds": [
+          "m-p05-48",
+          "m-p05-49",
+          "m-p05-50",
+          "m-p05-51"
+        ],
+        "treatment": {
+          "id": "pile",
+          "props": {}
+        },
+        "caption": "Sketchbook, 2025"
+      },
+      {
+        "id": "b34",
+        "type": "work",
+        "workId": "w05-a"
+      },
+      {
+        "id": "b35",
+        "type": "portrait",
+        "mediaId": "m-p05-4",
+        "alt": "Photo of Δήμητρα"
+      },
+      {
+        "id": "b36",
+        "type": "whyHere",
+        "promptId": "make-something",
+        "text": "I drew everyone on my last team as birds. The project lead is a heron. She asked for it as her profile picture.",
+        "answerThemeIds": []
+      },
+      {
+        "id": "b37",
+        "type": "askMe",
+        "chips": [
+          "Wayfinding",
+          "Drawing for people who can't read yet",
+          "Greek letterforms"
+        ]
+      }
+    ],
+    "updatedAt": "2026-11-20T15:00:00.000Z",
+    "publishedAt": "2026-11-21T15:00:00.000Z"
+  },
+  {
+    "personId": "p06",
+    "version": 1,
+    "state": "published",
+    "theme": {
+      "palette": "chalk",
+      "typePairing": "lora-solo",
+      "background": {
+        "mode": "flat"
+      },
+      "motion": "still",
+      "cursor": "default"
+    },
+    "placement": "stack",
+    "blocks": [
+      {
+        "id": "b38",
+        "type": "statement",
+        "text": "Every outage message is a promise. Most of them are lies."
+      },
+      {
+        "id": "b39",
+        "type": "whyHere",
+        "promptId": "defend",
+        "text": "The outage texts. A director wanted \"We're working hard to restore your power.\" We tested it against \"Crews are on Elm St. Back by 9 p.m.\" The specific one cut calls by a third. It also meant someone had to know where the crews were, which was the real project.",
+        "answerThemeIds": [
+          "say-the-specific-thing"
+        ]
+      },
+      {
+        "id": "b40",
+        "type": "whyHere",
+        "promptId": "the-offer",
+        "text": "You'll want to write everything. Write less. The best thing you'll ship this year is a sentence someone deletes from a form.",
+        "answerThemeIds": []
+      },
+      {
+        "id": "b41",
+        "type": "whyHere",
+        "promptId": "hard-here",
+        "text": "Content strategy gets sold as copywriting and then scoped as copywriting. I spend the first two weeks of most projects explaining that the words are the last step.",
+        "answerThemeIds": [
+          "the-hard-parts"
+        ]
+      },
+      {
+        "id": "b42",
+        "type": "currently",
+        "text": "Rereading the instructions on my microwave."
+      },
+      {
+        "id": "b43",
+        "type": "askMe",
+        "chips": [
+          "Outage messages",
+          "Error states",
+          "Cutting a paragraph to a line"
+        ]
+      },
+      {
+        "id": "b44",
+        "type": "work",
+        "workId": "w06-a"
+      },
+      {
+        "id": "b45",
+        "type": "elsewhere",
+        "links": [
+          {
+            "label": "Writing",
+            "url": "https://substack.com/@example-ibello"
+          }
+        ]
+      }
+    ],
+    "updatedAt": "2026-11-20T15:00:00.000Z",
+    "publishedAt": "2026-11-21T15:00:00.000Z"
+  },
+  {
+    "personId": "p07",
+    "version": 1,
+    "state": "published",
+    "theme": {
+      "palette": "clay",
+      "typePairing": "lora-avenir",
+      "background": {
+        "mode": "grain"
+      },
+      "motion": "magnetic",
+      "cursor": "default",
+      "accent": "#7A2E8C"
+    },
+    "placement": "free",
+    "blocks": [
+      {
+        "id": "b46",
+        "type": "statement",
+        "text": "I go where the work happens and stay until it's boring.",
+        "pos": {
+          "col": 0,
+          "row": 0,
+          "w": 7,
+          "h": 3,
+          "z": 2
+        }
+      },
+      {
+        "id": "b47",
+        "type": "portrait",
+        "mediaId": "m-p07-5",
+        "alt": "Photo of Wren",
+        "pos": {
+          "col": 8,
+          "row": 0,
+          "w": 4,
+          "h": 5,
+          "z": 1
+        }
+      },
+      {
+        "id": "b48",
+        "type": "object",
+        "mediaId": "m-p07-52",
+        "alt": "A muddy pair of rubber boots",
+        "pos": {
+          "col": 6,
+          "row": 3,
+          "w": 3,
+          "h": 4,
+          "z": 3
+        }
+      },
+      {
+        "id": "b49",
+        "type": "media",
+        "mediaIds": [
+          "m-p07-53",
+          "m-p07-54",
+          "m-p07-55"
+        ],
+        "treatment": {
+          "id": "pile",
+          "props": {}
+        },
+        "pos": {
+          "col": 0,
+          "row": 4,
+          "w": 6,
+          "h": 6,
+          "z": 1
+        }
+      },
+      {
+        "id": "b50",
+        "type": "work",
+        "workId": "w07-a",
+        "pos": {
+          "col": 7,
+          "row": 7,
+          "w": 5,
+          "h": 6,
+          "z": 2
+        }
+      },
+      {
+        "id": "b51",
+        "type": "work",
+        "workId": "w07-b",
+        "pos": {
+          "col": 0,
+          "row": 11,
+          "w": 5,
+          "h": 4
+        }
+      },
+      {
+        "id": "b52",
+        "type": "whyHere",
+        "promptId": "almost-no",
+        "text": "The dairy study. Eight weeks of 5 a.m. starts. I said I'd think about it. Rosalind said she'd come for the first week, and she did.",
+        "answerThemeIds": [
+          "room-to-say-no"
+        ],
+        "pos": {
+          "col": 5,
+          "row": 13,
+          "w": 7,
+          "h": 4,
+          "z": 2
+        }
+      },
+      {
+        "id": "b53",
+        "type": "colleagueNote",
+        "fromPersonId": "p01",
+        "text": "Wren's field notes are better than most final reports.",
+        "approved": true,
+        "pos": {
+          "col": 1,
+          "row": 16,
+          "w": 4,
+          "h": 2,
+          "z": 4
+        }
+      },
+      {
+        "id": "b54",
+        "type": "currently",
+        "text": "Learning to drive a stick shift. Farm reasons.",
+        "pos": {
+          "col": 8,
+          "row": 18,
+          "w": 4,
+          "h": 2
+        }
+      }
+    ],
+    "updatedAt": "2026-11-20T15:00:00.000Z",
+    "publishedAt": "2026-11-21T15:00:00.000Z"
+  },
+  {
+    "personId": "p08",
+    "version": 1,
+    "state": "published",
+    "theme": {
+      "palette": "harbor",
+      "typePairing": "avenir-solo",
+      "background": {
+        "mode": "flat"
+      },
+      "motion": "still",
+      "cursor": "default"
+    },
+    "placement": "stack",
+    "blocks": [
+      {
+        "id": "b55",
+        "type": "statement",
+        "text": "I left in 2016. I still have the parts bin on a hard drive."
+      },
+      {
+        "id": "b56",
+        "type": "portrait",
+        "mediaId": "m-p08-6",
+        "alt": "Photo of Theo"
+      },
+      {
+        "id": "b57",
+        "type": "work",
+        "workId": "w08-a"
+      },
+      {
+        "id": "b58",
+        "type": "whyHere",
+        "promptId": "who-helped",
+        "text": "Gus, who let a 26-year-old present to an airline's CIO and then took the blame when the demo crashed.",
+        "answerThemeIds": [
+          "mixed-teams"
+        ]
+      }
+    ],
+    "updatedAt": "2026-11-20T15:00:00.000Z",
+    "publishedAt": "2026-11-21T15:00:00.000Z"
+  },
+  {
+    "personId": "p09",
+    "version": 1,
+    "state": "published",
+    "theme": {
+      "palette": "moss",
+      "typePairing": "lora-solo",
+      "background": {
+        "mode": "flat"
+      },
+      "motion": "still",
+      "cursor": "default"
+    },
+    "placement": "stack",
+    "blocks": [
+      {
+        "id": "b59",
+        "type": "statement",
+        "text": "Pay your research participants properly."
+      },
+      {
+        "id": "b60",
+        "type": "work",
+        "workId": "w09-a"
+      },
+      {
+        "id": "b61",
+        "type": "whyHere",
+        "promptId": "hard-here",
+        "text": "When I was there, accessibility work got cut first when budgets tightened. I hear that's changed. I'd want to see it in a scope of work before I believed it.",
+        "answerThemeIds": [
+          "the-hard-parts"
+        ]
+      }
+    ],
+    "updatedAt": "2026-11-20T15:00:00.000Z",
+    "publishedAt": "2026-11-21T15:00:00.000Z"
+  },
+  {
+    "personId": "p10",
+    "version": 1,
+    "state": "published",
+    "theme": {
+      "palette": "fog",
+      "typePairing": "avenir-lora",
+      "background": {
+        "mode": "flat"
+      },
+      "motion": "drift",
+      "cursor": "default"
+    },
+    "placement": "stack",
+    "blocks": [
+      {
+        "id": "b62",
+        "type": "statement",
+        "text": "Most of my best work happened in a parking lot at 7 a.m."
+      },
+      {
+        "id": "b63",
+        "type": "portrait",
+        "mediaId": "m-p10-7",
+        "alt": "Photo of Lars"
+      },
+      {
+        "id": "b64",
+        "type": "work",
+        "workId": "w10-a"
+      },
+      {
+        "id": "b65",
+        "type": "whyHere",
+        "promptId": "the-offer",
+        "text": "Ask for the hard client in your first year. You'll learn more from one bad steering committee than three good ones.",
+        "answerThemeIds": []
+      }
+    ],
+    "updatedAt": "2026-11-20T15:00:00.000Z",
+    "publishedAt": "2026-11-21T15:00:00.000Z"
+  },
+  {
+    "personId": "p11",
+    "version": 1,
+    "state": "published",
+    "theme": {
+      "palette": "moss",
+      "typePairing": "avenir-solo",
+      "background": {
+        "mode": "flat"
+      },
+      "motion": "drift",
+      "cursor": "default"
+    },
+    "placement": "stack",
+    "blocks": [
+      {
+        "id": "b66",
+        "type": "statement",
+        "text": "I make sure the right designer is on the right project, and that nobody's on three."
+      },
+      {
+        "id": "b67",
+        "type": "portrait",
+        "mediaId": "m-p11-8",
+        "alt": "Photo of Priya"
+      },
+      {
+        "id": "b68",
+        "type": "work",
+        "workId": "w11-a"
+      },
+      {
+        "id": "b69",
+        "type": "whyHere",
+        "promptId": "not-in-title",
+        "text": "I keep a spreadsheet of who wants to learn what. It's the most-used file I own and it isn't in anyone's tooling.",
+        "answerThemeIds": [
+          "mixed-teams"
+        ]
+      },
+      {
+        "id": "b70",
+        "type": "askMe",
+        "chips": [
+          "Staffing",
+          "Spreadsheets",
+          "Rituals that don't feel like rituals"
+        ]
+      }
+    ],
+    "updatedAt": "2026-11-20T15:00:00.000Z",
+    "publishedAt": "2026-11-21T15:00:00.000Z"
+  },
+  {
+    "personId": "p12",
+    "version": 1,
+    "state": "published",
+    "theme": {
+      "palette": "plum",
+      "typePairing": "avenir-solo",
+      "background": {
+        "mode": "flat"
+      },
+      "motion": "still",
+      "cursor": "default"
+    },
+    "placement": "stack",
+    "blocks": [
+      {
+        "id": "b71",
+        "type": "statement",
+        "text": "If it doesn't work with a switch, it doesn't work."
+      },
+      {
+        "id": "b72",
+        "type": "portrait",
+        "mediaId": "m-p12-9",
+        "alt": "Photo of Marisol"
+      },
+      {
+        "id": "b73",
+        "type": "work",
+        "workId": "w12-a"
+      },
+      {
+        "id": "b74",
+        "type": "whyHere",
+        "promptId": "defend",
+        "text": "The voting kiosk. Everyone wanted to cut switch access to hit the date. We tested with three switch users the week before launch, filmed it, and showed the client. Switch access shipped.",
+        "answerThemeIds": [
+          "room-to-say-no"
+        ]
+      },
+      {
+        "id": "b75",
+        "type": "colleagueNote",
+        "fromPersonId": "p03",
+        "text": "Marisol reviewed my disclosures with a screen reader at 2x speed and found four things in ten minutes.",
+        "approved": true
+      }
+    ],
+    "updatedAt": "2026-11-20T15:00:00.000Z",
+    "publishedAt": "2026-11-21T15:00:00.000Z"
+  },
+  {
+    "personId": "p13",
+    "version": 1,
+    "state": "published",
+    "theme": {
+      "palette": "signal",
+      "typePairing": "mono-avenir",
+      "background": {
+        "mode": "flat"
+      },
+      "motion": "magnetic",
+      "cursor": "default"
+    },
+    "placement": "stack",
+    "blocks": [
+      {
+        "id": "b76",
+        "type": "statement",
+        "text": "Cardboard first. Code when we're sure."
+      },
+      {
+        "id": "b77",
+        "type": "work",
+        "workId": "w13-a"
+      },
+      {
+        "id": "b78",
+        "type": "media",
+        "mediaIds": [
+          "m-p13-56",
+          "m-p13-57"
+        ],
+        "treatment": {
+          "id": "plain",
+          "props": {}
+        }
+      },
+      {
+        "id": "b79",
+        "type": "whyHere",
+        "promptId": "a-day",
+        "text": "We built a full-size checkout out of cardboard in one afternoon in the Denver office. Two people from the data practice wandered over and helped. Nobody asked what cost center it was on.",
+        "answerThemeIds": []
+      }
+    ],
+    "updatedAt": "2026-11-20T15:00:00.000Z",
+    "publishedAt": "2026-11-21T15:00:00.000Z"
+  },
+  {
+    "personId": "p14",
+    "version": 1,
+    "state": "published",
+    "theme": {
+      "palette": "fog",
+      "typePairing": "avenir-solo",
+      "background": {
+        "mode": "flat"
+      },
+      "motion": "drift",
+      "cursor": "default"
+    },
+    "placement": "stack",
+    "blocks": [
+      {
+        "id": "b80",
+        "type": "statement",
+        "text": "Three brands, one codebase, no forks."
+      },
+      {
+        "id": "b81",
+        "type": "portrait",
+        "mediaId": "m-p14-10",
+        "alt": "Photo of Hannah"
+      },
+      {
+        "id": "b82",
+        "type": "work",
+        "workId": "w14-a"
+      },
+      {
+        "id": "b83",
+        "type": "whyHere",
+        "promptId": "better-at",
+        "text": "Talking to engineers about naming. Aleks made me sit in on every component review for a year.",
+        "answerThemeIds": [
+          "mixed-teams"
+        ]
+      }
+    ],
+    "updatedAt": "2026-11-20T15:00:00.000Z",
+    "publishedAt": "2026-11-21T15:00:00.000Z"
+  },
+  {
+    "personId": "p15",
+    "version": 1,
+    "state": "published",
+    "theme": {
+      "palette": "harbor",
+      "typePairing": "lora-solo",
+      "background": {
+        "mode": "flat"
+      },
+      "motion": "still",
+      "cursor": "default"
+    },
+    "placement": "stack",
+    "blocks": [
+      {
+        "id": "b84",
+        "type": "statement",
+        "text": "A good strategy is a decision someone can disagree with."
+      },
+      {
+        "id": "b85",
+        "type": "portrait",
+        "mediaId": "m-p15-11",
+        "alt": "Photo of Samir"
+      },
+      {
+        "id": "b86",
+        "type": "work",
+        "workId": "w15-a"
+      },
+      {
+        "id": "b87",
+        "type": "whyHere",
+        "promptId": "hard-here",
+        "text": "We say yes to clients a lot. Sometimes I'm the one saying it, and I'm not always right.",
+        "answerThemeIds": [
+          "the-hard-parts"
+        ]
+      }
+    ],
+    "updatedAt": "2026-11-20T15:00:00.000Z",
+    "publishedAt": "2026-11-21T15:00:00.000Z"
+  },
+  {
+    "personId": "p16",
+    "version": 1,
+    "state": "published",
+    "theme": {
+      "palette": "paper",
+      "typePairing": "avenir-lora",
+      "background": {
+        "mode": "flat"
+      },
+      "motion": "drift",
+      "cursor": "default"
+    },
+    "placement": "stack",
+    "blocks": [
+      {
+        "id": "b88",
+        "type": "statement",
+        "text": "First year. Still writing everything down."
+      },
+      {
+        "id": "b89",
+        "type": "portrait",
+        "mediaId": "m-p16-12",
+        "alt": "Photo of Yusra"
+      },
+      {
+        "id": "b90",
+        "type": "whyHere",
+        "promptId": "the-offer",
+        "text": "Ask who's doing research on your project in week one. If the answer is nobody, ask to do it.",
+        "answerThemeIds": []
+      },
+      {
+        "id": "b91",
+        "type": "currently",
+        "text": "Shadowing a study on hospital discharge."
+      }
+    ],
+    "updatedAt": "2026-11-20T15:00:00.000Z",
+    "publishedAt": "2026-11-21T15:00:00.000Z"
+  },
+  {
+    "personId": "p17",
+    "version": 1,
+    "state": "published",
+    "theme": {
+      "palette": "clay",
+      "typePairing": "lora-avenir",
+      "background": {
+        "mode": "flat"
+      },
+      "motion": "drift",
+      "cursor": "default"
+    },
+    "placement": "stack",
+    "blocks": [
+      {
+        "id": "b92",
+        "type": "statement",
+        "text": "Names are product decisions."
+      },
+      {
+        "id": "b93",
+        "type": "portrait",
+        "mediaId": "m-p17-13",
+        "alt": "Photo of Beatrix"
+      },
+      {
+        "id": "b94",
+        "type": "work",
+        "workId": "w17-a"
+      },
+      {
+        "id": "b95",
+        "type": "whyHere",
+        "promptId": "who-helped",
+        "text": "Dimitra, who drew the mascot so well that 3,000 credit union members voted to keep it.",
+        "answerThemeIds": []
+      },
+      {
+        "id": "b96",
+        "type": "askMe",
+        "chips": [
+          "Naming",
+          "Voice and tone",
+          "Keeping the mascot"
+        ]
+      }
+    ],
+    "updatedAt": "2026-11-20T15:00:00.000Z",
+    "publishedAt": "2026-11-21T15:00:00.000Z"
+  },
+  {
+    "personId": "p18",
+    "version": 1,
+    "state": "published",
+    "theme": {
+      "palette": "lagoon",
+      "typePairing": "avenir-lora",
+      "background": {
+        "mode": "flat"
+      },
+      "motion": "drift",
+      "cursor": "default"
+    },
+    "placement": "stack",
+    "blocks": [
+      {
+        "id": "b97",
+        "type": "statement",
+        "text": "Draw the phone calls, not the screens."
+      },
+      {
+        "id": "b98",
+        "type": "portrait",
+        "mediaId": "m-p18-14",
+        "alt": "Photo of Tomás"
+      },
+      {
+        "id": "b99",
+        "type": "work",
+        "workId": "w18-a"
+      },
+      {
+        "id": "b100",
+        "type": "whyHere",
+        "promptId": "not-in-title",
+        "text": "I run the pro bono intake for our office. Two food banks and a tenants' union so far.",
+        "answerThemeIds": [
+          "mixed-teams"
+        ]
+      }
+    ],
+    "updatedAt": "2026-11-20T15:00:00.000Z",
+    "publishedAt": "2026-11-21T15:00:00.000Z"
+  },
+  {
+    "personId": "p19",
+    "version": 1,
+    "state": "published",
+    "theme": {
+      "palette": "ink",
+      "typePairing": "avenir-solo",
+      "background": {
+        "mode": "flat"
+      },
+      "motion": "still",
+      "cursor": "default"
+    },
+    "placement": "stack",
+    "blocks": [
+      {
+        "id": "b101",
+        "type": "statement",
+        "text": "I hire people who are better than me and then try to keep up."
+      },
+      {
+        "id": "b102",
+        "type": "portrait",
+        "mediaId": "m-p19-15",
+        "alt": "Photo of Gus"
+      },
+      {
+        "id": "b103",
+        "type": "work",
+        "workId": "w19-a"
+      },
+      {
+        "id": "b104",
+        "type": "whyHere",
+        "promptId": "hard-here",
+        "text": "I'm a director and I still don't have a clean answer for how designers get promoted here. We're working on it. Ask me how it's going.",
+        "answerThemeIds": [
+          "the-hard-parts"
+        ]
+      }
+    ],
+    "updatedAt": "2026-11-20T15:00:00.000Z",
+    "publishedAt": "2026-11-21T15:00:00.000Z"
+  },
+  {
+    "personId": "p20",
+    "version": 1,
+    "state": "published",
+    "theme": {
+      "palette": "chalk",
+      "typePairing": "avenir-solo",
+      "background": {
+        "mode": "flat"
+      },
+      "motion": "drift",
+      "cursor": "default",
+      "accent": "#0C62FB"
+    },
+    "placement": "stack",
+    "blocks": [
+      {
+        "id": "b105",
+        "type": "statement",
+        "text": "Tôi thiết kế cho mẹ tôi. I design for my mom first."
+      },
+      {
+        "id": "b106",
+        "type": "portrait",
+        "mediaId": "m-p20-16",
+        "alt": "Photo of Nguyễn"
+      },
+      {
+        "id": "b107",
+        "type": "work",
+        "workId": "w20-a"
+      },
+      {
+        "id": "b108",
+        "type": "whyHere",
+        "promptId": "a-day",
+        "text": "I asked to test in Vietnamese and the team rewrote the test plan that afternoon. At my last job that would have been a quarter.",
+        "answerThemeIds": []
+      }
+    ],
+    "updatedAt": "2026-11-20T15:00:00.000Z",
+    "publishedAt": "2026-11-21T15:00:00.000Z"
+  },
+  {
+    "personId": "p21",
+    "version": 1,
+    "state": "published",
+    "theme": {
+      "palette": "paper",
+      "typePairing": "lora-solo",
+      "background": {
+        "mode": "flat"
+      },
+      "motion": "still",
+      "cursor": "default"
+    },
+    "placement": "stack",
+    "blocks": [
+      {
+        "id": "b109",
+        "type": "statement",
+        "text": "Every error message should say what to do next."
+      },
+      {
+        "id": "b110",
+        "type": "work",
+        "workId": "w21-a"
+      },
+      {
+        "id": "b111",
+        "type": "whyHere",
+        "promptId": "better-at",
+        "text": "Deleting my own sentences. Maximiliana's edits are ruthless and always kind.",
+        "answerThemeIds": []
+      }
+    ],
+    "updatedAt": "2026-11-20T15:00:00.000Z",
+    "publishedAt": "2026-11-21T15:00:00.000Z"
+  },
+  {
+    "personId": "p22",
+    "version": 1,
+    "state": "published",
+    "theme": {
+      "palette": "fog",
+      "typePairing": "mono-avenir",
+      "background": {
+        "mode": "gradient"
+      },
+      "motion": "drift",
+      "cursor": "default"
+    },
+    "placement": "stack",
+    "blocks": [
+      {
+        "id": "b112",
+        "type": "statement",
+        "text": "I build things to find out if we should build them."
+      },
+      {
+        "id": "b113",
+        "type": "work",
+        "workId": "w22-a"
+      },
+      {
+        "id": "b114",
+        "type": "currently",
+        "text": "Learning Swift. Slowly."
+      }
+    ],
+    "updatedAt": "2026-11-20T15:00:00.000Z",
+    "publishedAt": "2026-11-21T15:00:00.000Z"
+  },
+  {
+    "personId": "p23",
+    "version": 1,
+    "state": "draft",
+    "theme": {
+      "palette": "moss",
+      "typePairing": "avenir-lora",
+      "background": {
+        "mode": "flat"
+      },
+      "motion": "drift",
+      "cursor": "default"
+    },
+    "placement": "stack",
+    "blocks": [
+      {
+        "id": "b115",
+        "type": "statement",
+        "text": "Fix the form people need on their worst day first."
+      },
+      {
+        "id": "b116",
+        "type": "portrait",
+        "mediaId": "m-p23-18",
+        "alt": "Photo of Corinne"
+      },
+      {
+        "id": "b117",
+        "type": "work",
+        "workId": "w23-a"
+      },
+      {
+        "id": "b118",
+        "type": "colleagueNote",
+        "fromPersonId": "p12",
+        "text": "Corinne can hear a missing label from across the room.",
+        "approved": false
+      }
+    ],
+    "updatedAt": "2026-11-20T15:00:00.000Z"
+  },
+  {
+    "personId": "p24",
+    "version": 1,
+    "state": "in_review",
+    "theme": {
+      "palette": "ember",
+      "typePairing": "avenir-solo",
+      "background": {
+        "mode": "flat"
+      },
+      "motion": "still",
+      "cursor": "default"
+    },
+    "placement": "stack",
+    "blocks": [
+      {
+        "id": "b119",
+        "type": "statement",
+        "text": "Deleting things is underrated."
+      },
+      {
+        "id": "b120",
+        "type": "portrait",
+        "mediaId": "m-p24-19",
+        "alt": "Photo of Aleksander"
+      },
+      {
+        "id": "b121",
+        "type": "work",
+        "workId": "w24-a"
+      },
+      {
+        "id": "b122",
+        "type": "whyHere",
+        "promptId": "who-helped",
+        "text": "Theo, in 2014, who showed me the parts bin and said \"this should be smaller\". It took me nine years.",
+        "answerThemeIds": [
+          "mixed-teams"
+        ]
+      }
+    ],
+    "updatedAt": "2026-11-20T15:00:00.000Z"
+  }
+]

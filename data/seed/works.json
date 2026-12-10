@@ -1,0 +1,454 @@
+[
+  {
+    "id": "w01-a",
+    "ownerId": "p01",
+    "title": "The night shift at a hospital pharmacy",
+    "year": 2024,
+    "role": "Lead service designer",
+    "confidentiality": "anonymized",
+    "clientLabel": "A regional health system",
+    "outcome": "Missed-dose reports on the overnight shift fell from about nine a week to two in the four months after rollout.",
+    "whyProud": "We spent eleven nights on the floor before we drew a single box. The fix was a laminated card and a change to who answers the phone.",
+    "mediaIds": [
+      "m-p01-20",
+      "m-p01-21"
+    ],
+    "collaborators": [
+      "p07",
+      "p18"
+    ]
+  },
+  {
+    "id": "w01-b",
+    "ownerId": "p01",
+    "title": "Library card in four minutes",
+    "year": 2022,
+    "role": "Service designer",
+    "confidentiality": "public",
+    "outcome": "Sign-up dropped from three visits to one. The library kept the paper form for people who prefer it.",
+    "whyProud": "The librarians designed half of it. I mostly held the marker.",
+    "mediaIds": [
+      "m-p01-22"
+    ],
+    "collaborators": [
+      "p06"
+    ]
+  },
+  {
+    "id": "w01-c",
+    "ownerId": "p01",
+    "title": "Claims intake for a mid-size insurer",
+    "year": 2021,
+    "role": "Research and service design",
+    "confidentiality": "internal",
+    "outcome": "Internal only. Ask me in person.",
+    "whyProud": "First project where the adjusters asked us to come back.",
+    "mediaIds": [
+      "m-p01-23"
+    ],
+    "collaborators": [
+      "p15"
+    ]
+  },
+  {
+    "id": "w01-d",
+    "ownerId": "p01",
+    "title": "Returns without the counter",
+    "year": 2020,
+    "role": "Service designer",
+    "confidentiality": "anonymized",
+    "clientLabel": "A national retailer",
+    "outcome": "Store returns moved to a self-serve shelf in 40 pilot stores.",
+    "whyProud": "We tested it with a folding table and a printed sign before anyone wrote code.",
+    "mediaIds": [],
+    "collaborators": [
+      "p13"
+    ]
+  },
+  {
+    "id": "w01-e",
+    "ownerId": "p01",
+    "title": "Benefits enrollment, rewritten",
+    "year": 2018,
+    "role": "Researcher",
+    "confidentiality": "internal",
+    "outcome": "Internal only.",
+    "whyProud": "I learned to say no to a stakeholder without making it a fight.",
+    "mediaIds": [],
+    "collaborators": [
+      "p03"
+    ]
+  },
+  {
+    "id": "w01-f",
+    "ownerId": "p01",
+    "title": "Transit fare cap explainer",
+    "year": 2016,
+    "role": "Junior designer",
+    "confidentiality": "public",
+    "outcome": "A one-page explainer the transit agency still prints.",
+    "whyProud": "My first project here. Theo told me to cut it in half, twice. He was right both times.",
+    "mediaIds": [
+      "m-p01-24"
+    ],
+    "collaborators": [
+      "p08"
+    ]
+  },
+  {
+    "id": "w03-a",
+    "ownerId": "p03",
+    "title": "Plain-language loan disclosures",
+    "year": 2023,
+    "role": "Content design lead",
+    "confidentiality": "anonymized",
+    "clientLabel": "A community bank",
+    "outcome": "Reading grade dropped from 14 to 8. Legal signed off on the third draft.",
+    "whyProud": "The compliance team now asks for a content designer before they start.",
+    "mediaIds": [
+      "m-p03-25"
+    ],
+    "collaborators": [
+      "p12",
+      "p21"
+    ]
+  },
+  {
+    "id": "w04-a",
+    "ownerId": "p04",
+    "title": "Field app for wind turbine techs",
+    "year": 2024,
+    "role": "Product designer",
+    "confidentiality": "anonymized",
+    "clientLabel": "An energy company",
+    "outcome": "Techs log an inspection with gloves on, in under two minutes.",
+    "whyProud": "I climbed one. Once.",
+    "mediaIds": [
+      "m-p04-26",
+      "m-p04-27"
+    ],
+    "collaborators": [
+      "p13",
+      "p20"
+    ]
+  },
+  {
+    "id": "w05-a",
+    "ownerId": "p05",
+    "title": "Wayfinding for a children's museum",
+    "year": 2022,
+    "role": "Illustrator and brand designer",
+    "confidentiality": "public",
+    "outcome": "Forty illustrated signs, readable by people who can't read yet.",
+    "whyProud": "The test group was eleven five-year-olds and they were brutal.",
+    "mediaIds": [
+      "m-p05-28",
+      "m-p05-29"
+    ],
+    "collaborators": [
+      "p17"
+    ]
+  },
+  {
+    "id": "w06-a",
+    "ownerId": "p06",
+    "title": "Utility outage messages",
+    "year": 2023,
+    "role": "Content strategist",
+    "confidentiality": "anonymized",
+    "clientLabel": "A Midwest utility",
+    "outcome": "Calls during outages fell by a third once texts gave a real restore time instead of \"working on it\".",
+    "whyProud": "We wrote 212 messages. People only ever see four.",
+    "mediaIds": [],
+    "collaborators": [
+      "p01"
+    ]
+  },
+  {
+    "id": "w07-a",
+    "ownerId": "p07",
+    "title": "Diary study with dairy farmers",
+    "year": 2023,
+    "role": "Research lead",
+    "confidentiality": "public",
+    "outcome": "Eight weeks, fourteen farms, one cooperative app rebuilt around milking time instead of office hours.",
+    "whyProud": "A farmer mailed us a Polaroid of his barn cat. It's on my desk.",
+    "mediaIds": [
+      "m-p07-30",
+      "m-p07-31",
+      "m-p07-32"
+    ],
+    "collaborators": [
+      "p01",
+      "p18"
+    ]
+  },
+  {
+    "id": "w07-b",
+    "ownerId": "p07",
+    "title": "Hospital discharge, from the patient's side",
+    "year": 2025,
+    "role": "Researcher",
+    "confidentiality": "internal",
+    "outcome": "Internal only.",
+    "whyProud": "The hardest interviews I've done.",
+    "mediaIds": [],
+    "collaborators": [
+      "p01"
+    ]
+  },
+  {
+    "id": "w08-a",
+    "ownerId": "p08",
+    "title": "A component library before they had a name",
+    "year": 2012,
+    "role": "Experience architect",
+    "confidentiality": "public",
+    "outcome": "A shared UI kit for an airline's web and kiosk teams.",
+    "whyProud": "We called it \"the parts bin\". It ran for six years.",
+    "mediaIds": [],
+    "collaborators": [
+      "p19",
+      "p24"
+    ]
+  },
+  {
+    "id": "w09-a",
+    "ownerId": "p09",
+    "title": "Screen reader testing panel",
+    "year": 2019,
+    "role": "Senior researcher",
+    "confidentiality": "public",
+    "outcome": "A standing panel of 30 screen reader users, paid properly, that three projects shared.",
+    "whyProud": "It outlasted me. That was the point.",
+    "mediaIds": [],
+    "collaborators": [
+      "p12",
+      "p23"
+    ]
+  },
+  {
+    "id": "w10-a",
+    "ownerId": "p10",
+    "title": "Ski resort lift tickets",
+    "year": 2023,
+    "role": "Design lead",
+    "confidentiality": "anonymized",
+    "clientLabel": "A mountain resort group",
+    "outcome": "Lift lines on Saturday mornings got about ten minutes shorter.",
+    "whyProud": "We did research on skis.",
+    "mediaIds": [
+      "m-p10-33"
+    ],
+    "collaborators": [
+      "p11",
+      "p04"
+    ]
+  },
+  {
+    "id": "w11-a",
+    "ownerId": "p11",
+    "title": "How design work gets staffed",
+    "year": 2025,
+    "role": "Design ops lead",
+    "confidentiality": "internal",
+    "outcome": "Internal only.",
+    "whyProud": "Nobody noticed it changed, which is how you know it worked.",
+    "mediaIds": [],
+    "collaborators": [
+      "p19",
+      "p10"
+    ]
+  },
+  {
+    "id": "w12-a",
+    "ownerId": "p12",
+    "title": "Accessible voting kiosk",
+    "year": 2024,
+    "role": "Accessibility lead",
+    "confidentiality": "public",
+    "outcome": "Audio, high-contrast and switch-access modes, tested with 40 voters with disabilities.",
+    "whyProud": "A tester voted privately for the first time in twenty years. She told us twice.",
+    "mediaIds": [
+      "m-p12-34"
+    ],
+    "collaborators": [
+      "p09",
+      "p23",
+      "p03"
+    ]
+  },
+  {
+    "id": "w13-a",
+    "ownerId": "p13",
+    "title": "Cardboard checkout",
+    "year": 2023,
+    "role": "Prototyper",
+    "confidentiality": "public",
+    "outcome": "A full-size cardboard self-checkout we wheeled into three stores.",
+    "whyProud": "People tried to pay it.",
+    "mediaIds": [
+      "m-p13-35"
+    ],
+    "collaborators": [
+      "p04",
+      "p01"
+    ]
+  },
+  {
+    "id": "w14-a",
+    "ownerId": "p14",
+    "title": "Tokens for three brands, one codebase",
+    "year": 2024,
+    "role": "Design systems designer",
+    "confidentiality": "anonymized",
+    "clientLabel": "A hospitality group",
+    "outcome": "Three hotel brands share one set of components and look nothing alike.",
+    "whyProud": "The engineers stopped forking.",
+    "mediaIds": [],
+    "collaborators": [
+      "p24",
+      "p20"
+    ]
+  },
+  {
+    "id": "w15-a",
+    "ownerId": "p15",
+    "title": "Why members leave",
+    "year": 2022,
+    "role": "CX strategy lead",
+    "confidentiality": "internal",
+    "outcome": "Internal only.",
+    "whyProud": "The board deck had one chart and a quote. They read the quote.",
+    "mediaIds": [],
+    "collaborators": [
+      "p01",
+      "p17"
+    ]
+  },
+  {
+    "id": "w17-a",
+    "ownerId": "p17",
+    "title": "Renaming a credit union",
+    "year": 2021,
+    "role": "Brand and content lead",
+    "confidentiality": "public",
+    "outcome": "A new name, voice and sign system for 22 branches.",
+    "whyProud": "We kept the old mascot. The members voted.",
+    "mediaIds": [
+      "m-p17-36"
+    ],
+    "collaborators": [
+      "p05",
+      "p15"
+    ]
+  },
+  {
+    "id": "w18-a",
+    "ownerId": "p18",
+    "title": "Food bank intake",
+    "year": 2024,
+    "role": "Service designer",
+    "confidentiality": "public",
+    "outcome": "Intake went from a 20-minute interview to a 4-minute conversation.",
+    "whyProud": "Pro bono. The volunteers run it now without us.",
+    "mediaIds": [
+      "m-p18-37"
+    ],
+    "collaborators": [
+      "p07",
+      "p01"
+    ]
+  },
+  {
+    "id": "w19-a",
+    "ownerId": "p19",
+    "title": "Airline kiosks, the second time",
+    "year": 2014,
+    "role": "Design director",
+    "confidentiality": "anonymized",
+    "clientLabel": "A US airline",
+    "outcome": "Check-in at the kiosk got about 40 seconds faster.",
+    "whyProud": "Theo and Aleks did the hard part. I kept the meetings short.",
+    "mediaIds": [],
+    "collaborators": [
+      "p08",
+      "p24"
+    ]
+  },
+  {
+    "id": "w20-a",
+    "ownerId": "p20",
+    "title": "Pharmacy refill app",
+    "year": 2025,
+    "role": "Product designer",
+    "confidentiality": "anonymized",
+    "clientLabel": "A pharmacy chain",
+    "outcome": "Refills in three taps, Vietnamese and Spanish at launch.",
+    "whyProud": "I translated the first test script for my mom. She found two bugs.",
+    "mediaIds": [
+      "m-p20-38"
+    ],
+    "collaborators": [
+      "p14",
+      "p04"
+    ]
+  },
+  {
+    "id": "w21-a",
+    "ownerId": "p21",
+    "title": "Error messages for a tax filing tool",
+    "year": 2024,
+    "role": "Content designer",
+    "confidentiality": "internal",
+    "outcome": "Internal only.",
+    "whyProud": "180 error messages, each one now says what to do next.",
+    "mediaIds": [],
+    "collaborators": [
+      "p03"
+    ]
+  },
+  {
+    "id": "w22-a",
+    "ownerId": "p22",
+    "title": "Paper prototype of a parking app",
+    "year": 2025,
+    "role": "Prototyper",
+    "confidentiality": "public",
+    "outcome": "A one-day sprint, a stack of index cards and a decision not to build it.",
+    "whyProud": "Saving someone from building the wrong thing counts.",
+    "mediaIds": [],
+    "collaborators": []
+  },
+  {
+    "id": "w23-a",
+    "ownerId": "p23",
+    "title": "Audit of a state benefits portal",
+    "year": 2025,
+    "role": "Accessibility consultant",
+    "confidentiality": "internal",
+    "outcome": "Internal only.",
+    "whyProud": "We fixed the forms first, the ones people need on their worst day.",
+    "mediaIds": [],
+    "collaborators": [
+      "p09",
+      "p12"
+    ]
+  },
+  {
+    "id": "w24-a",
+    "ownerId": "p24",
+    "title": "Retiring a design system",
+    "year": 2023,
+    "role": "Design systems lead",
+    "confidentiality": "anonymized",
+    "clientLabel": "A software company",
+    "outcome": "Two systems became one. 600 components became 140.",
+    "whyProud": "Deleting things is underrated.",
+    "mediaIds": [],
+    "collaborators": [
+      "p14",
+      "p08"
+    ]
+  }
+]

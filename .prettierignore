@@ -1,0 +1,11 @@
+dist
+node_modules
+data/seed
+package-lock.json
+playwright-report
+test-results
+docs
+*.md
+src/integrations
+logos
+src/assets/logos

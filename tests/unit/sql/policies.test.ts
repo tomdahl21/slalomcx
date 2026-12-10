@@ -1,0 +1,472 @@
+/**
+ * What each persona can and can't change, against the real policies and functions. Each test runs
+ * in a transaction that's rolled back, so they don't leak into each other.
+ */
+import { beforeAll, describe, expect, it } from "vitest";
+import type { PGlite } from "@electric-sql/pglite";
+import { blankSpace } from "@/lib/schema/space";
+import { freshDb, inTx, NOBODY, q, type Who } from "./db";
+
+let db: PGlite;
+beforeAll(async () => {
+  db = await freshDb();
+}, 60_000);
+
+const jo: Who = { kind: "member", personId: "p02" };
+const noor: Who = { kind: "member", personId: "p25" };
+const chen: Who = { kind: "member", personId: "p04" };
+const gus: Who = { kind: "curator", personId: "p19" };
+const priya: Who = { kind: "admin", personId: "p11" };
+const anon: Who = { kind: "anonymous" };
+
+const draftOf = (personId: string, blocks: unknown[] = [{ id: "s1", type: "statement", text: "Hello." }]) =>
+  JSON.stringify({ ...blankSpace(personId, new Date()), blocks });
+
+const hello = { id: "s1", type: "statement", text: "Hello." };
+
+/** A described photo no curator has seen, as a block. Puts the update into review. */
+async function newPhoto(who: Who, personId: string) {
+  const id = `m-${personId}-fresh`;
+  await q(
+    db,
+    who,
+    `insert into public.media (id, owner_id, kind, status, original_key, confidentiality, alt)
+     values ($1, $2, 'image', 'ready', $3, 'public', 'A new photo')`,
+    [id, personId, `${personId}/${id}/a.webp`],
+  );
+  return { id: "m-fresh", type: "media", mediaIds: [id], treatment: { id: "plain", props: {} } };
+}
+
+/** Expect a call to fail with a Postgres error code. */
+async function denied(p: Promise<unknown>, code = "42501") {
+  await expect(p).rejects.toMatchObject({ code });
+}
+
+describe("drafts", () => {
+  it("an owner saves a draft, and only they and staff can read it", async () => {
+    await inTx(db, async () => {
+      await q(db, jo, "select public.save_space_draft('p02', $1)", [draftOf("p02")]);
+      expect((await q(db, jo, "select public.get_draft('p02') as d"))[0].d).toMatchObject({ state: "draft" });
+      expect((await q(db, gus, "select public.get_draft('p02') as d"))[0].d).not.toBeNull();
+      expect((await q(db, chen, "select public.get_draft('p02') as d"))[0].d).toBeNull();
+      expect((await q(db, anon, "select public.get_draft('p02') as d"))[0].d).toBeNull();
+      expect(await q(db, chen, "select * from public.space_drafts")).toEqual([]);
+    });
+  });
+
+  it("nobody can save someone else's draft, even staff", async () => {
+    await inTx(db, async () => {
+      await denied(q(db, chen, "select public.save_space_draft('p02', $1)", [draftOf("p02")]));
+      await denied(q(db, gus, "select public.save_space_draft('p02', $1)", [draftOf("p02")]));
+      await denied(q(db, jo, "select public.save_space_draft('p02', $1)", [draftOf("p04")]));
+      await denied(q(db, "nobody", "select public.save_space_draft('p02', $1)", [draftOf("p02")]));
+    });
+  });
+
+  it("an invalid space is refused with its problems", async () => {
+    await inTx(db, async () => {
+      const bad = draftOf("p02", [{ id: "x", type: "statement", text: "hi", html: "<script>" }]);
+      await expect(q(db, jo, "select public.save_space_draft('p02', $1)", [bad])).rejects.toMatchObject({
+        code: "22023",
+        detail: expect.stringContaining("unknown field html"),
+      });
+    });
+  });
+
+  it("the constraint holds even if a function is bypassed", async () => {
+    await inTx(db, async () => {
+      await expect(
+        db.query(
+          `insert into public.space_drafts (person_id, version, theme, placement, blocks)
+           values ('p02', 1, '{"palette":"paper","typePairing":"avenir-solo","background":{"mode":"flat"},"motion":"still","cursor":"default"}', 'stack', '[{"id":"x","type":"iframe"}]')`,
+        ),
+      ).rejects.toMatchObject({ code: "23514" });
+    });
+  });
+
+  it("members can't write tables directly", async () => {
+    await inTx(db, async () => {
+      await denied(q(db, jo, "update public.space_drafts set state = 'in_review'"));
+      await denied(q(db, jo, "update public.spaces set state = 'published' where person_id = 'p23'"));
+      await denied(q(db, jo, "update public.people set role = 'CEO' where id = 'p02'"));
+      await denied(q(db, jo, "select * from public.people"));
+      await denied(q(db, anon, "select * from public.spaces"));
+    });
+  });
+});
+
+describe("review", () => {
+  it("send, publish, and visitors see it", async () => {
+    await inTx(db, async () => {
+      await q(db, jo, "select public.save_space_draft('p02', $1)", [
+        draftOf("p02", [hello, await newPhoto(jo, "p02")]),
+      ]);
+      await q(db, jo, "select public.submit_draft('p02')");
+      expect((await q(db, gus, "select public.list_pending_reviews() as p")).map((r) => r.p)).toContain("p02");
+      expect(await q(db, jo, "select public.list_pending_reviews() as p")).toEqual([]);
+      await q(db, gus, "select public.publish_draft('p02', 'Looks good')");
+      const [row] = await q<{ s: { blocks: { text: string }[] } }>(db, anon, "select public.get_space('p02') as s");
+      expect(row.s.blocks[0].text).toBe("Hello.");
+      expect((await q(db, jo, "select public.get_draft('p02') as d"))[0].d).toBeNull();
+      const audit = await q<{ action: string; actor_id: string }>(
+        db,
+        jo,
+        "select action, actor_id from public.audit_events where subject_id = 'p02' order by id",
+      );
+      expect(audit.map((a) => a.action)).toEqual([
+        "invite:claimed",
+        "draft:draft->in_review",
+        "draft:in_review->published",
+      ]);
+      expect(audit.at(-1)!.actor_id).toBe("p19");
+    });
+  });
+
+  it("a missing image description blocks sending, with the issues", async () => {
+    await inTx(db, async () => {
+      await q(
+        db,
+        jo,
+        `insert into public.media (id, owner_id, kind, status, original_key, confidentiality)
+         values ('m-p02-new', 'p02', 'image', 'ready', 'p02/m-p02-new/a.webp', 'public')`,
+      );
+      const blocks = [{ id: "m1", type: "media", mediaIds: ["m-p02-new"], treatment: { id: "plain", props: {} } }];
+      await q(db, jo, "select public.save_space_draft('p02', $1)", [draftOf("p02", blocks)]);
+      const err = await q(db, jo, "select public.submit_draft('p02')").catch((e) => e);
+      expect(err).toMatchObject({ code: "P0001", message: "publish_blocked" });
+      expect(JSON.parse(err.detail)).toEqual([
+        { blockId: "m1", mediaId: "m-p02-new", message: "this image needs alt text, or mark it decorative" },
+      ]);
+    });
+  });
+
+  it("someone else's media can't go on your panel", async () => {
+    await inTx(db, async () => {
+      const [theirs] = (await db.query<{ id: string }>("select id from public.media where owner_id = 'p04' limit 1"))
+        .rows;
+      const blocks = [{ id: "p", type: "portrait", mediaId: theirs.id, alt: "Not me" }];
+      await q(db, jo, "select public.save_space_draft('p02', $1)", [draftOf("p02", blocks)]);
+      const err = await q(db, jo, "select public.submit_draft('p02')").catch((e) => e);
+      expect(JSON.parse(err.detail)[0].message).toBe("media belongs to someone else");
+    });
+  });
+
+  it("a curator can't review their own panel, and members can't review at all", async () => {
+    await inTx(db, async () => {
+      await q(db, gus, "select public.save_space_draft('p19', $1)", [draftOf("p19", [await newPhoto(gus, "p19")])]);
+      await q(db, gus, "select public.submit_draft('p19')");
+      await denied(q(db, gus, "select public.publish_draft('p19')"));
+      await denied(q(db, jo, "select public.publish_draft('p19')"));
+      await denied(q(db, jo, "select public.request_changes('p19', 'no')"));
+      expect((await q(db, gus, "select public.list_pending_reviews() as p")).map((r) => r.p)).not.toContain("p19");
+      await q(db, priya, "select public.publish_draft('p19')");
+    });
+  });
+
+  it("changes can only be requested on a draft in review, with a note", async () => {
+    await inTx(db, async () => {
+      await q(db, jo, "select public.save_space_draft('p02', $1)", [draftOf("p02", [await newPhoto(jo, "p02")])]);
+      await denied(q(db, gus, "select public.request_changes('p02', 'too early')"));
+      await q(db, jo, "select public.submit_draft('p02')");
+      await denied(q(db, gus, "select public.request_changes('p02', '  ')"));
+      await q(db, gus, "select public.request_changes('p02', 'Say what you are reading.')");
+      expect((await q(db, jo, "select public.get_draft('p02') as d"))[0].d).toMatchObject({
+        state: "changes_requested",
+      });
+      // Editing keeps it in changes requested, and the owner can read the note.
+      await q(db, jo, "select public.save_space_draft('p02', $1)", [draftOf("p02")]);
+      expect((await q(db, jo, "select public.get_draft('p02') as d"))[0].d).toMatchObject({
+        state: "changes_requested",
+      });
+      const notes = await q(
+        db,
+        jo,
+        "select note from public.audit_events where subject_id = 'p02' and note is not null",
+      );
+      expect(notes).toEqual([{ note: "Say what you are reading." }]);
+      expect(await q(db, chen, "select * from public.audit_events where subject_id = 'p02'")).toEqual([]);
+    });
+  });
+
+  it("publishes an update with nothing new straight away, as the owner", async () => {
+    await inTx(db, async () => {
+      await q(db, jo, "select public.save_space_draft('p02', $1)", [draftOf("p02")]);
+      expect(await q(db, jo, "select public.review_reasons('p02') as r")).toEqual([{ r: [] }]);
+      expect(await q(db, jo, "select public.submit_draft('p02') as s")).toEqual([{ s: "published" }]);
+      const [row] = await q<{ s: { blocks: { text: string }[] } }>(db, anon, "select public.get_space('p02') as s");
+      expect(row.s.blocks[0].text).toBe("Hello.");
+    });
+  });
+
+  it("keeps the record of what was checked out of everyone's reach", async () => {
+    await inTx(db, async () => {
+      await denied(q(db, anon, "select * from public.reviewed_items"));
+      await denied(q(db, jo, "select * from public.reviewed_items"));
+      await denied(q(db, priya, "insert into public.reviewed_items values ('p02', 'media', 'm-x', 'public')"));
+      await denied(q(db, jo, "select public.record_checked('p02', '{}', '[]')"));
+      await denied(q(db, chen, "select public.review_reasons('p02')"));
+      await denied(q(db, anon, "select public.review_reasons('p02')"));
+    });
+  });
+
+  it("hides new media files from visitors until a curator has checked them", async () => {
+    await inTx(db, async () => {
+      await newPhoto(jo, "p02");
+      const visible = "select public.storage_object_visible('p02/m-p02-fresh/a.webp') as v";
+      expect(await q(db, anon, visible)).toEqual([{ v: false }]);
+      expect(await q(db, chen, visible)).toEqual([{ v: false }]);
+      expect(await q(db, jo, visible)).toEqual([{ v: true }]);
+      expect(await q(db, gus, visible)).toEqual([{ v: true }]);
+    });
+  });
+
+  it("a new joiner with no panel can be reviewed and published", async () => {
+    await inTx(db, async () => {
+      await q(db, noor, "select public.save_space_draft('p25', $1)", [draftOf("p25")]);
+      await q(db, noor, "select public.submit_draft('p25')");
+      expect((await q(db, anon, "select public.get_person_by_slug('noor-castellanos') as p"))[0].p).toBeNull();
+      await q(db, gus, "select public.publish_draft('p25')");
+      expect((await q(db, anon, "select public.get_person_by_slug('noor-castellanos') as p"))[0].p).toMatchObject({
+        displayName: "Noor Castellanos",
+      });
+    });
+  });
+
+  it("a takedown hides the panel, and the owner can pull their own", async () => {
+    await inTx(db, async () => {
+      await q(db, jo, "select public.set_space_state('p02', 'taken_down', 'Leaving for a while')");
+      expect((await q(db, anon, "select public.get_space('p02') as s"))[0].s).toBeNull();
+      expect((await q(db, jo, "select public.get_space('p02') as s"))[0].s).toMatchObject({ state: "taken_down" });
+      await denied(q(db, jo, "select public.set_space_state('p02', 'published')"));
+      await q(db, gus, "select public.set_space_state('p02', 'published')");
+      await denied(q(db, chen, "select public.set_space_state('p02', 'taken_down')"));
+    });
+  });
+});
+
+describe("works and media", () => {
+  const work = (id: string, owner: string) =>
+    `insert into public.works (id, owner_id, title, year, role, outcome, why_proud, confidentiality)
+     values ('${id}', '${owner}', 'T', 2025, 'R', 'O', 'W', 'public')`;
+
+  it("owners write their own, never anyone else's", async () => {
+    await inTx(db, async () => {
+      await q(db, jo, work("w-p02-new", "p02"));
+      await denied(q(db, jo, work("w-p04-new", "p04")));
+      await denied(q(db, "nobody", work("w-x", "p02")));
+      // Handing a work to someone else fails the check.
+      await denied(q(db, jo, "update public.works set owner_id = 'p04' where id = 'w-p02-new'"));
+      // Someone else's rows are simply not there to change.
+      const rows = await q(db, jo, "update public.works set title = 'Mine now' where owner_id = 'p04' returning id");
+      expect(rows).toEqual([]);
+    });
+  });
+
+  it("internal work and media never reach visitors or accounts without an invite", async () => {
+    await inTx(db, async () => {
+      for (const who of [anon, "nobody" as const]) {
+        expect(await q(db, who, "select id from public.works where confidentiality = 'internal'")).toEqual([]);
+        expect(await q(db, who, "select id from public.media where confidentiality = 'internal'")).toEqual([]);
+      }
+      expect(
+        (await q(db, chen, "select id from public.works where confidentiality = 'internal'")).length,
+      ).toBeGreaterThan(0);
+    });
+  });
+
+  it("a hidden person's work is hidden too", async () => {
+    await inTx(db, async () => {
+      expect(await q(db, anon, "select id from public.works where owner_id in ('p23', 'p24')")).toEqual([]);
+      expect((await q(db, gus, "select id from public.works where owner_id in ('p23', 'p24')")).length).toBeGreaterThan(
+        0,
+      );
+    });
+  });
+});
+
+describe("profile", () => {
+  it("you change your own details, and only the allowed ones", async () => {
+    await inTx(db, async () => {
+      const [row] = await q<{ p: { role: string } }>(
+        db,
+        noor,
+        `select public.update_my_profile('{"role": "Senior Service Designer", "visibility": {"photo": true, "office": false, "years": true}}') as p`,
+      );
+      expect(row.p.role).toBe("Senior Service Designer");
+      await denied(q(db, noor, `select public.update_my_profile('{"status": "alumni"}')`));
+      await denied(q(db, noor, `select public.update_my_profile('{"capabilities": ["research"]}')`));
+      await denied(q(db, noor, `select public.update_my_profile('{"photoMediaId": "m-p01-1"}')`));
+      await denied(q(db, "nobody", `select public.update_my_profile('{"role": "x"}')`));
+    });
+  });
+
+  it("hidden details stay hidden from visitors", async () => {
+    await inTx(db, async () => {
+      await q(
+        db,
+        jo,
+        `select public.update_my_profile('{"visibility": {"photo": true, "office": false, "years": false}}')`,
+      );
+      const [row] = await q<{ p: Record<string, unknown> }>(
+        db,
+        anon,
+        "select public.get_person_by_slug('jo-park') as p",
+      );
+      expect(row.p.office).toBeUndefined();
+      expect(row.p.startYear).toBeUndefined();
+      const [own] = await q<{ p: Record<string, unknown> }>(db, jo, "select public.get_person_by_slug('jo-park') as p");
+      expect(own.p.office).toBeDefined();
+    });
+  });
+});
+
+describe("invites and roles", () => {
+  it("signing in grants nothing", async () => {
+    await inTx(db, async () => {
+      expect((await q(db, "nobody", "select public.is_member() as m"))[0].m).toBe(false);
+      expect((await q(db, "nobody", "select public.claim_invite() as p"))[0].p).toBeNull();
+    });
+  });
+
+  it("an unconfirmed address can't claim an invite meant for it", async () => {
+    await inTx(db, async () => {
+      await q(db, gus, "select public.create_invite('p20-imposter@personas.slalomcx.test', 'p25')");
+      expect((await q(db, "unconfirmed", "select public.claim_invite() as p"))[0].p).toBeNull();
+    });
+  });
+
+  it("an invite can't take over someone who's already linked", async () => {
+    await inTx(db, async () => {
+      await q(db, gus, "select public.create_invite('nobody@personas.slalomcx.test', 'p02')");
+      await denied(q(db, "nobody", "select public.claim_invite()"));
+    });
+  });
+
+  it("only staff invite, only admins grant, and nobody writes the roles table", async () => {
+    await inTx(db, async () => {
+      await denied(q(db, jo, "select public.create_invite('x@example.test', 'p25')"));
+      await denied(q(db, gus, "select public.grant_role('p02', 'curator')"));
+      await denied(q(db, jo, `insert into public.user_roles (user_id, role) values ('${NOBODY}', 'admin')`));
+      expect(await q(db, "nobody", "select * from public.invites")).toEqual([]);
+      expect((await q(db, jo, "select role from public.user_roles")).map((r) => r.role)).toEqual(["member"]);
+      await q(db, priya, "select public.grant_role('p02', 'curator')");
+      expect((await q(db, jo, "select public.is_staff() as s"))[0].s).toBe(true);
+    });
+  });
+
+  it("bootstrap admin works once, for the listed address only", async () => {
+    await inTx(db, async () => {
+      expect((await q(db, jo, "select public.bootstrap_admin() as ok"))[0].ok).toBe(false);
+      await denied(q(db, jo, "select * from public.admin_bootstrap"));
+    });
+  });
+
+  it("revoking access removes rights and takes the panel down", async () => {
+    await inTx(db, async () => {
+      await denied(q(db, gus, "select public.revoke_access('p02')"));
+      await q(db, priya, "select public.revoke_access('p02', 'Left Slalom')");
+      expect((await q(db, jo, "select public.is_member() as m"))[0].m).toBe(false);
+      expect((await q(db, anon, "select public.get_space('p02') as s"))[0].s).toBeNull();
+      await denied(q(db, jo, "select public.save_space_draft('p02', $1)", [draftOf("p02")]));
+      await denied(q(db, priya, "select public.revoke_access('p11')"));
+    });
+  });
+});
+
+describe("storage", () => {
+  const put = (who: Who, name: string) =>
+    q(db, who, "insert into storage.objects (bucket_id, name) values ('media', $1)", [name]);
+
+  it("you upload into your own folder only", async () => {
+    await inTx(db, async () => {
+      await put(jo, "p02/m-p02-new/original.jpg");
+      await denied(put(jo, "p04/m-p04-new/original.jpg"));
+      await denied(put(anon, "p02/m-p02-x/original.jpg"));
+      await denied(put("nobody", "p02/m-p02-x/original.jpg"));
+    });
+  });
+
+  it("files are only readable where the media row is", async () => {
+    await inTx(db, async () => {
+      const [internal] = (
+        await db.query<{ id: string; owner_id: string }>(
+          "select id, owner_id from public.media where confidentiality = 'internal' and owner_id = 'p01' limit 1",
+        )
+      ).rows;
+      const [pub] = (
+        await db.query<{ id: string }>(
+          "select id from public.media where confidentiality = 'public' and owner_id = 'p01' limit 1",
+        )
+      ).rows;
+      await db.query("insert into storage.objects (bucket_id, name) values ('media', $1), ('media', $2)", [
+        `p01/${internal.id}/a.jpg`,
+        `p01/${pub.id}/a.jpg`,
+      ]);
+      const names = async (who: Who) =>
+        (await q<{ name: string }>(db, who, "select name from storage.objects order by name")).map((r) => r.name);
+      expect(await names(anon)).toEqual([`p01/${pub.id}/a.jpg`]);
+      expect(await names(chen)).toEqual([`p01/${internal.id}/a.jpg`, `p01/${pub.id}/a.jpg`].sort());
+    });
+  });
+});
+
+describe("guard rails for future migrations", () => {
+  it("every public table has row-level security on", async () => {
+    const rows = await db.query<{ t: string }>(
+      `select c.relname as t from pg_class c join pg_namespace n on n.oid = c.relnamespace
+       where n.nspname = 'public' and c.relkind = 'r' and not c.relrowsecurity`,
+    );
+    expect(rows.rows).toEqual([]);
+  });
+
+  it("visitors can run only the read functions and the helpers policies need", async () => {
+    const rows = await db.query<{ f: string }>(
+      `select p.proname as f from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+       where n.nspname = 'public' and has_function_privilege('anon', p.oid, 'execute') order by 1`,
+    );
+    expect(rows.rows.map((r) => r.f)).toEqual([
+      "can_see_confidential",
+      "current_person_id",
+      "get_draft",
+      "get_person_by_slug",
+      "get_space",
+      "has_role",
+      "is_member",
+      "is_self",
+      "is_staff",
+      "item_visible",
+      "list_people",
+      "space_is_visible",
+      "storage_object_visible",
+    ]);
+  });
+
+  it("visitors and members can't touch tables beyond what the app reads", async () => {
+    const rows = await db.query<{ t: string; who: string; priv: string }>(
+      `select c.relname as t, r.rolname as who, p.priv
+       from pg_class c join pg_namespace n on n.oid = c.relnamespace
+       cross join (values ('anon'), ('authenticated')) as r(rolname)
+       cross join (values ('select'), ('insert'), ('update'), ('delete')) as p(priv)
+       where n.nspname = 'public' and c.relkind = 'r' and has_table_privilege(r.rolname, c.oid, p.priv)
+       order by 1, 2, 3`,
+    );
+    expect(rows.rows.map((r) => `${r.who} ${r.priv} ${r.t}`)).toEqual([
+      "anon select answer_themes",
+      "authenticated select answer_themes",
+      "authenticated select audit_events",
+      "authenticated select invites",
+      "anon select media",
+      "authenticated delete media",
+      "authenticated insert media",
+      "authenticated select media",
+      "authenticated update media",
+      "authenticated select space_drafts",
+      "authenticated select user_roles",
+      "anon select works",
+      "authenticated delete works",
+      "authenticated insert works",
+      "authenticated select works",
+      "authenticated update works",
+    ]);
+  });
+});

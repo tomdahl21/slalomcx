@@ -1,0 +1,478 @@
+[
+  {
+    "id": "p01",
+    "displayName": "Rosalind Achterberg",
+    "role": "Principal Service Designer",
+    "office": "Chicago",
+    "status": "current",
+    "startYear": 2015,
+    "capabilities": [
+      "service-design",
+      "research",
+      "cx-strategy"
+    ],
+    "slug": "rosalind-achterberg",
+    "visibility": {
+      "photo": true,
+      "office": true,
+      "years": true
+    },
+    "photoMediaId": "m-p01-1"
+  },
+  {
+    "id": "p02",
+    "displayName": "Jo Park",
+    "role": "Designer",
+    "office": "Minneapolis",
+    "status": "current",
+    "startYear": 2025,
+    "capabilities": [
+      "product-design"
+    ],
+    "slug": "jo-park",
+    "visibility": {
+      "photo": true,
+      "office": true,
+      "years": true
+    }
+  },
+  {
+    "id": "p03",
+    "displayName": "Maximiliana Oyelaran-Featherstonehaugh",
+    "role": "Senior Consultant, Content Design and Information Architecture for Regulated Industries",
+    "office": "Dallas",
+    "status": "current",
+    "startYear": 2019,
+    "capabilities": [
+      "content-design",
+      "accessibility",
+      "research",
+      "design-systems"
+    ],
+    "slug": "maximiliana-oyelaran-featherstonehaugh",
+    "visibility": {
+      "photo": true,
+      "office": true,
+      "years": true
+    },
+    "photoMediaId": "m-p03-2"
+  },
+  {
+    "id": "p04",
+    "displayName": "Chen Siyuan 陈思远",
+    "role": "Senior Product Designer",
+    "office": "Denver",
+    "status": "current",
+    "startYear": 2021,
+    "capabilities": [
+      "product-design",
+      "prototyping"
+    ],
+    "slug": "chen-siyuan",
+    "visibility": {
+      "photo": true,
+      "office": true,
+      "years": true
+    },
+    "photoMediaId": "m-p04-3"
+  },
+  {
+    "id": "p05",
+    "displayName": "Δήμητρα Καλογεράκη",
+    "role": "Brand Designer and Illustrator",
+    "office": "Kansas City",
+    "status": "current",
+    "startYear": 2018,
+    "capabilities": [
+      "brand",
+      "content-design"
+    ],
+    "slug": "dimitra-kalogeraki",
+    "visibility": {
+      "photo": true,
+      "office": true,
+      "years": true
+    },
+    "photoMediaId": "m-p05-4"
+  },
+  {
+    "id": "p06",
+    "displayName": "Ignatius Bello",
+    "role": "Content Strategist",
+    "office": "St. Louis",
+    "status": "current",
+    "startYear": 2017,
+    "capabilities": [
+      "content-design",
+      "cx-strategy"
+    ],
+    "slug": "ignatius-bello",
+    "visibility": {
+      "photo": true,
+      "office": true,
+      "years": true
+    }
+  },
+  {
+    "id": "p07",
+    "displayName": "Wren Halvorsen-Ortiz",
+    "role": "Design Researcher",
+    "office": "Minneapolis",
+    "status": "current",
+    "startYear": 2020,
+    "capabilities": [
+      "research",
+      "service-design",
+      "prototyping"
+    ],
+    "slug": "wren-halvorsen-ortiz",
+    "visibility": {
+      "photo": true,
+      "office": true,
+      "years": true
+    },
+    "photoMediaId": "m-p07-5"
+  },
+  {
+    "id": "p08",
+    "displayName": "Theo Marchetti",
+    "role": "Experience Architect",
+    "office": "Chicago",
+    "status": "alumni",
+    "startYear": 2009,
+    "endYear": 2016,
+    "capabilities": [
+      "product-design",
+      "design-systems"
+    ],
+    "slug": "theo-marchetti",
+    "visibility": {
+      "photo": true,
+      "office": true,
+      "years": true
+    },
+    "photoMediaId": "m-p08-6"
+  },
+  {
+    "id": "p09",
+    "displayName": "Nkechi Adeyemi-Strand",
+    "role": "Senior Researcher",
+    "office": "Dallas",
+    "status": "alumni",
+    "startYear": 2014,
+    "endYear": 2021,
+    "capabilities": [
+      "research",
+      "accessibility"
+    ],
+    "slug": "nkechi-adeyemi-strand",
+    "visibility": {
+      "photo": true,
+      "office": true,
+      "years": true
+    }
+  },
+  {
+    "id": "p10",
+    "displayName": "Lars Ekholm",
+    "role": "Design Lead",
+    "office": "Denver",
+    "status": "alumni",
+    "startYear": 2019,
+    "endYear": 2025,
+    "capabilities": [
+      "service-design",
+      "design-ops"
+    ],
+    "slug": "lars-ekholm",
+    "visibility": {
+      "photo": true,
+      "office": true,
+      "years": true
+    },
+    "photoMediaId": "m-p10-7"
+  },
+  {
+    "id": "p11",
+    "displayName": "Priya Venkataraman",
+    "role": "Design Operations Lead",
+    "office": "Kansas City",
+    "status": "current",
+    "startYear": 2016,
+    "capabilities": [
+      "design-ops",
+      "design-systems"
+    ],
+    "slug": "priya-venkataraman",
+    "visibility": {
+      "photo": true,
+      "office": true,
+      "years": false
+    },
+    "photoMediaId": "m-p11-8"
+  },
+  {
+    "id": "p12",
+    "displayName": "Marisol Quintanilla",
+    "role": "Accessibility Lead",
+    "office": "Chicago",
+    "status": "current",
+    "startYear": 2018,
+    "capabilities": [
+      "accessibility",
+      "research",
+      "content-design"
+    ],
+    "slug": "marisol-quintanilla",
+    "visibility": {
+      "photo": true,
+      "office": true,
+      "years": true
+    },
+    "photoMediaId": "m-p12-9"
+  },
+  {
+    "id": "p13",
+    "displayName": "Dev Raghunath",
+    "role": "Prototyper",
+    "office": "Denver",
+    "status": "current",
+    "startYear": 2022,
+    "capabilities": [
+      "prototyping",
+      "product-design"
+    ],
+    "slug": "dev-raghunath",
+    "visibility": {
+      "photo": true,
+      "office": true,
+      "years": true
+    }
+  },
+  {
+    "id": "p14",
+    "displayName": "Hannah Okonkwo-Reyes",
+    "role": "Design Systems Designer",
+    "office": "St. Louis",
+    "status": "current",
+    "startYear": 2019,
+    "capabilities": [
+      "design-systems",
+      "accessibility"
+    ],
+    "slug": "hannah-okonkwo-reyes",
+    "visibility": {
+      "photo": true,
+      "office": true,
+      "years": true
+    },
+    "photoMediaId": "m-p14-10"
+  },
+  {
+    "id": "p15",
+    "displayName": "Samir Haddad",
+    "role": "Director, CX Strategy",
+    "office": "Dallas",
+    "status": "current",
+    "startYear": 2014,
+    "capabilities": [
+      "cx-strategy",
+      "service-design"
+    ],
+    "slug": "samir-haddad",
+    "visibility": {
+      "photo": true,
+      "office": true,
+      "years": true
+    },
+    "photoMediaId": "m-p15-11"
+  },
+  {
+    "id": "p16",
+    "displayName": "Yusra Ilunga",
+    "role": "Associate Researcher",
+    "office": "Chicago",
+    "status": "current",
+    "startYear": 2026,
+    "capabilities": [
+      "research"
+    ],
+    "slug": "yusra-ilunga",
+    "visibility": {
+      "photo": true,
+      "office": true,
+      "years": true
+    },
+    "photoMediaId": "m-p16-12"
+  },
+  {
+    "id": "p17",
+    "displayName": "Beatrix Novak",
+    "role": "Brand and Content Lead",
+    "office": "Minneapolis",
+    "status": "current",
+    "startYear": 2017,
+    "capabilities": [
+      "brand",
+      "content-design",
+      "cx-strategy"
+    ],
+    "slug": "beatrix-novak",
+    "visibility": {
+      "photo": true,
+      "office": false,
+      "years": true
+    },
+    "photoMediaId": "m-p17-13"
+  },
+  {
+    "id": "p18",
+    "displayName": "Tomás Ferreira-Lund",
+    "role": "Service Designer",
+    "office": "Kansas City",
+    "status": "current",
+    "startYear": 2021,
+    "capabilities": [
+      "service-design",
+      "research"
+    ],
+    "slug": "tomas-ferreira-lund",
+    "visibility": {
+      "photo": true,
+      "office": true,
+      "years": true
+    },
+    "photoMediaId": "m-p18-14"
+  },
+  {
+    "id": "p19",
+    "displayName": "Gus Abernathy",
+    "role": "Senior Director, Experience Design",
+    "office": "Chicago",
+    "status": "current",
+    "startYear": 2011,
+    "capabilities": [
+      "cx-strategy",
+      "product-design",
+      "design-ops"
+    ],
+    "slug": "gus-abernathy",
+    "visibility": {
+      "photo": true,
+      "office": true,
+      "years": true
+    },
+    "photoMediaId": "m-p19-15"
+  },
+  {
+    "id": "p20",
+    "displayName": "Nguyễn Thảo Vy",
+    "role": "Product Designer",
+    "office": "Dallas",
+    "status": "current",
+    "startYear": 2022,
+    "capabilities": [
+      "product-design",
+      "design-systems"
+    ],
+    "slug": "nguyen-thao-vy",
+    "visibility": {
+      "photo": true,
+      "office": true,
+      "years": true
+    },
+    "photoMediaId": "m-p20-16"
+  },
+  {
+    "id": "p21",
+    "displayName": "Ines Wójcik",
+    "role": "Content Designer",
+    "office": "Denver",
+    "status": "current",
+    "startYear": 2020,
+    "capabilities": [
+      "content-design"
+    ],
+    "slug": "ines-wojcik",
+    "visibility": {
+      "photo": false,
+      "office": true,
+      "years": true
+    },
+    "photoMediaId": "m-p21-17"
+  },
+  {
+    "id": "p22",
+    "displayName": "Rafael Montoya",
+    "role": "Prototyper and Researcher",
+    "office": "St. Louis",
+    "status": "current",
+    "startYear": 2023,
+    "capabilities": [
+      "prototyping",
+      "research"
+    ],
+    "slug": "rafael-montoya",
+    "visibility": {
+      "photo": true,
+      "office": true,
+      "years": true
+    }
+  },
+  {
+    "id": "p23",
+    "displayName": "Corinne Batiste",
+    "role": "Senior Accessibility Consultant",
+    "office": "Kansas City",
+    "status": "current",
+    "startYear": 2015,
+    "capabilities": [
+      "accessibility",
+      "research"
+    ],
+    "slug": "corinne-batiste",
+    "visibility": {
+      "photo": true,
+      "office": true,
+      "years": true
+    },
+    "photoMediaId": "m-p23-18"
+  },
+  {
+    "id": "p24",
+    "displayName": "Aleksander Brandt",
+    "role": "Design Systems Lead",
+    "office": "Minneapolis",
+    "status": "current",
+    "startYear": 2016,
+    "capabilities": [
+      "design-systems",
+      "product-design",
+      "prototyping"
+    ],
+    "slug": "aleksander-brandt",
+    "visibility": {
+      "photo": true,
+      "office": true,
+      "years": true
+    },
+    "photoMediaId": "m-p24-19"
+  },
+  {
+    "id": "p25",
+    "displayName": "Noor Castellanos",
+    "role": "Service Designer",
+    "office": "Chicago",
+    "status": "current",
+    "startYear": 2026,
+    "capabilities": [
+      "service-design"
+    ],
+    "slug": "noor-castellanos",
+    "visibility": {
+      "photo": true,
+      "office": true,
+      "years": true
+    }
+  }
+]

@@ -1,0 +1,33 @@
+/* Frame tokens from docs/DESIGN.md. Frame styles read these. Spaces use --space-* instead. */
+:root {
+  --ink: #0b0b0c;
+  --paper: #f6f5f2;
+  /* Secondary frame text. 6.2:1 on paper, so 12px metadata still passes AA. Use this, not opacity. */
+  --ink-muted: #5c5b57;
+  --line: color-mix(in srgb, var(--ink) 14%, transparent);
+  --slalom-blue: #0c62fb;
+  --slalom-deep: #002faf;
+
+  --font-ui: "Avenir Next", Avenir, "Helvetica Neue", Arial, sans-serif;
+  --font-accent: "Lora", Georgia, serif;
+
+  --frame-h: 56px; /* bottom frame height, desktop */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 40px;
+  --space-7: 64px;
+
+  --ease-travel: cubic-bezier(0.22, 0.8, 0.2, 1);
+  --dur-ui: 200ms;
+  --dur-travel: 900ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-ui: 0ms;
+    --dur-travel: 0ms;
+  }
+}
