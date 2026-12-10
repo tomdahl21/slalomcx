@@ -33,6 +33,6 @@ Seed data is fictional. Edit `scripts/seed/source.ts`, then run `npm run seed`. 
 
 ## Setting up in VS Code
 
-1. Create the project in Lovable with a minimal prompt so Cloud is enabled, turn on Git sync to a GitHub repo, clone it, copy this folder in, commit.
-2. Install Node 22 or later.
-3. Open the folder in VS Code, start Claude Code, and paste Prompt 1 from `docs/BUILD-PLAN.md`.
+1. Clone the repo and install Node 22 or later, then `npm install`.
+2. `npm run dev` runs it on http://localhost:4317 with fictional seed data and the persona switcher. No backend is needed.
+3. To run against Supabase, put `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` for the dev project in `.env.development.local` and turn personas off. Hosting and backend setup is in `docs/SETUP.md`.

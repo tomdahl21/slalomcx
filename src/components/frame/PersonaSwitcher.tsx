@@ -47,7 +47,7 @@ export function PersonaSwitcher() {
   );
 }
 
-/** Bottom of the screen: the persona switcher in dev, or who you're signed in as with Lovable Cloud. */
+/** Bottom of the screen: the persona switcher in dev, or who you're signed in as. */
 export function AccountBar() {
   const { auth, account, viewer } = useViewer();
   const { pathname } = useLocation();

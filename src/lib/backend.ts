@@ -1,13 +1,15 @@
 /**
- * The Lovable Cloud client, if this build has one.
+ * The Supabase client, if this build has a backend (ARCHITECTURE.md: hosted on Vercel, backend on
+ * Supabase). Null when `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` aren't set, so the app
+ * runs on the JSON repository with no backend.
  *
- * Lovable generates `src/integrations/supabase/client.ts` when the project is connected, and we never
- * edit it (CLAUDE.md). This picks it up when it exists and is null until then, so the app runs on the
- * JSON repository with no backend. The glob matches nothing while the file is absent.
+ * It only ever holds the publishable key and the signed-in user's session. There is no service key
+ * anywhere in this app (CLAUDE.md).
  *
- * `Backend` is the part of supabase-js the app uses. The generated client satisfies it, and the
- * tests drive it with PGlite and a fake auth.
+ * `Backend` is the part of supabase-js the app uses. The real client satisfies it, and the tests drive
+ * it with PGlite and a fake auth.
  */
+import { createClient } from "@supabase/supabase-js";
 import type { SupabaseLike } from "@/lib/repo/supabase";
 
 export type AuthUser = { id: string; email?: string };
@@ -42,13 +44,25 @@ export interface StorageLike {
 
 export type Backend = SupabaseLike & { auth: AuthLike; storage: StorageLike };
 
-const generated = import.meta.glob<{ supabase?: unknown }>("../integrations/supabase/client.ts", { eager: true });
+export const backendConfig = {
+  url: import.meta.env.VITE_SUPABASE_URL,
+  key: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+};
 
-/** Null until Lovable's client exists and the build has a backend URL. */
-export const backend: Backend | null = (() => {
-  const client = Object.values(generated)[0]?.supabase;
-  return client && import.meta.env.VITE_SUPABASE_URL ? (client as Backend) : null;
-})();
+/** Null unless the build has a Supabase URL and publishable key. */
+export const backend: Backend | null =
+  backendConfig.url && backendConfig.key
+    ? (createClient(backendConfig.url, backendConfig.key, {
+        auth: {
+          persistSession: true,
+          autoRefreshToken: true,
+          detectSessionInUrl: true,
+          // Invite and reset links arrive with their type in the URL hash, which index.html notes
+          // before the client clears it. That's the implicit flow.
+          flowType: "implicit",
+        },
+      }) as unknown as Backend)
+    : null;
 
 /**
  * Where an emailed link landed us, captured by the inline script in index.html before the client

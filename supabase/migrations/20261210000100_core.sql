@@ -71,7 +71,7 @@ create table public.invites (
 create unique index invites_one_open_per_email on public.invites (email) where claimed_at is null;
 
 -- Who may make themselves the first admin. Empty in the repo: the owner adds their own address in
--- the Lovable SQL editor, claims admin once with bootstrap_admin(), and the row can then be deleted.
+-- the Supabase SQL editor, claims admin once with bootstrap_admin(), and the row can then be deleted.
 create table public.admin_bootstrap (email text primary key check (email = lower(btrim(email))));
 
 -- ---------------------------------------------------------------------------------------------

@@ -18,8 +18,8 @@ export type PanelData = {
 };
 
 /** Everything the Floor needs for this viewer, through the Repository only. */
-export function useFloorData(viewer: ViewerContext, version = 0): PanelData[] | null {
-  const [panels, setPanels] = useState<PanelData[] | null>(null);
+export function useFloorData(viewer: ViewerContext, version = 0): PanelData[] | null | "failed" {
+  const [panels, setPanels] = useState<PanelData[] | null | "failed">(null);
   useEffect(() => {
     let cancelled = false;
     (async () => {
@@ -53,7 +53,11 @@ export function useFloorData(viewer: ViewerContext, version = 0): PanelData[] | 
         out.push({ person, space, works, media, ...(pending ? { pending } : {}) });
       }
       if (!cancelled) setPanels(out);
-    })();
+    })().catch((err) => {
+      // The backend is down, paused or unreachable. Say so rather than show an empty Floor.
+      if (import.meta.env.DEV) console.error(err);
+      if (!cancelled) setPanels("failed");
+    });
     return () => {
       cancelled = true;
     };

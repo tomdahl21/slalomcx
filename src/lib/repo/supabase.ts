@@ -1,11 +1,11 @@
 /**
- * The Repository over Supabase (Lovable Cloud). It calls the database with the signed-in user's
+ * The Repository over Supabase. It calls the database with the signed-in user's
  * session and never holds a service key. Who the caller is comes from the session, so the
  * `asViewer` and `actor` arguments the JSON repository needs are ignored here: the database
  * decides, through row-level security and the functions in supabase/migrations.
  *
  * It's written against `SupabaseLike`, the few calls it needs, rather than the supabase-js types.
- * The client Lovable generates satisfies it, and the tests drive it against PGlite.
+ * The supabase-js client satisfies it (src/lib/backend.ts), and the tests drive it against PGlite.
  */
 import { AnswerTheme, AuditEvent, migrateSpace, type Space } from "@/lib/schema";
 import {

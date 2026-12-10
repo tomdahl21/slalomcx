@@ -7,13 +7,13 @@ Each phase ends with something you can open in a browser and judge. Don't start 
 ## Phase 0: Foundation
 
 **Build**
-- Vite, React and TypeScript (strict) app with React Router, Tailwind, Motion, Zod, Vitest, Playwright. Created in Lovable, synced to GitHub with Git sync, developed in VS Code (see ARCHITECTURE.md, Working with Lovable)
+- Vite, React and TypeScript (strict) app with React Router, Tailwind, Motion, Zod, Vitest, Playwright. Developed in VS Code, hosted on Vercel with Supabase as the backend since December 2026 (ARCHITECTURE.md)
 - Design tokens from DESIGN.md as CSS variables
 - Schemas for Person, Space, Block, Work, Theme
 - Repository interface and JSON implementation
 - Seed script and 24 fictional people (see ARCHITECTURE.md, Seed data)
 - Persona switcher (dev only), backed by the JSON repository until Phase 2
-- Lovable project with Cloud enabled and Git sync on. Decide dev and production separation
+- Hosting and backend set up (originally Lovable, now Vercel and Supabase, docs/SETUP.md). Dev and production separation decided
 - `README` run instructions, lint and format config
 
 **Done when**
@@ -76,8 +76,8 @@ The feel of the site is the product, so settle it before building the Floor arou
 - Contrast enforcement and media limits
 - Draft autosave, preview as visitor, submit for review
 - First-time path (starter, two prompts, one work item, preview)
-- Supabase repository on Lovable Cloud: tables, row-level security, roles and invites tables, state-transition SQL functions, storage buckets, test persona accounts. The JSON repository stays for tests and the Lab
-- Email sign-in with confirmation, sign-up disabled, invites sent from Lovable, first-login claim of an invite
+- Supabase repository: tables, row-level security, roles and invites tables, state-transition SQL functions, storage buckets, test persona accounts. The JSON repository stays for tests and the Lab
+- Email sign-in with confirmation, sign-up disabled, invites sent from Supabase, first-login claim of an invite
 - Media pipeline from MEDIA.md as decided there: drop to upload, client-side image resizing, browser-side poster and contact sheet frames, and the chosen path for scrub renditions and transcoding
 - Authoring UI: focal point, alt text, trim, poster pick, captions, treatment picker with live preview, Lens second-asset flow
 - Decide the video processing path (browser-side or an external service), see MEDIA.md
@@ -111,14 +111,14 @@ The feel of the site is the product, so settle it before building the Floor arou
 ## Phase 4: Real environment
 
 **Build**
-- Production Lovable project, region chosen deliberately, test personas absent
+- Production Supabase project and Vercel environment, region chosen deliberately, test personas absent
 - Custom domain `slalomcx.com`, with DNS records added by whoever has access
 - Auth email sender on our own domain, email-per-hour limit raised, CAPTCHA if sign-up is open
 - Storage settings: upload limit, public bucket allowance or signed-link delivery, per-person quotas
 - Moderation queue, audit log and takedown hardened
 - Per-person share cards (prerender or meta-tag function spike)
 - External video transcoding, if the Phase 2 decision called for it
-- Security pass: upload handling, policy tests, CSP where Lovable hosting allows it
+- Security pass: upload handling, policy tests, a Content Security Policy in `vercel.json`
 - Written exit plan checked against what we've actually built
 
 **Done when**
@@ -126,7 +126,7 @@ The feel of the site is the product, so settle it before building the Floor arou
 - A curator can publish and take down
 - `internal` works and media never reach anonymous users (the policy test proves it, on the production project)
 - Invites look trustworthy in a real inbox, and don't land in spam
-- Everything needed to rebuild is in the repo: code, migrations, seed, and a list of settings made in Lovable
+- Everything needed to rebuild is in the repo: code, migrations, seed, and a list of settings made in Supabase and Vercel (docs/SETUP.md)
 
 ## Phase 5: Open the doors
 
@@ -148,7 +148,7 @@ Open the repo in VS Code. Start each session by pointing Claude Code at `CLAUDE.
 
 ### Prompt 1: scaffold (Phase 0)
 
-> Read CLAUDE.md and docs/ARCHITECTURE.md. Scaffold the Vite and React app as described: TypeScript strict, React Router, Tailwind, Motion, Zod, Vitest, Playwright, ESLint and Prettier. The project was created in Lovable and synced to this repo, so leave anything Lovable generated (the Supabase client and types) alone and list those files in CLAUDE.md. Create the folder layout from ARCHITECTURE.md with placeholder files where needed. Add design tokens from docs/DESIGN.md as CSS variables. Don't build UI yet. Show me the file tree and the commands to run it.
+> Read CLAUDE.md and docs/ARCHITECTURE.md. Scaffold the Vite and React app as described: TypeScript strict, React Router, Tailwind, Motion, Zod, Vitest, Playwright, ESLint and Prettier. (Written when the project was to be created in Lovable. Phase 0 is done, so this prompt is history.) Create the folder layout from ARCHITECTURE.md with placeholder files where needed. Add design tokens from docs/DESIGN.md as CSS variables. Don't build UI yet. Show me the file tree and the commands to run it.
 
 ### Prompt 2: schemas and seed (Phase 0)
 
@@ -172,7 +172,7 @@ Open the repo in VS Code. Start each session by pointing Claude Code at `CLAUDE.
 
 ### Prompt 6: backend and sign-in (Phase 2)
 
-> Read docs/ARCHITECTURE.md (Data model, Identity and permissions, Hosting and environments). Write the Supabase schema as SQL migrations in supabase/migrations: people, spaces, works, media, marks, invites, user_roles, audit_events, with row-level security on every table. Use a security definer has_role() function and never store roles on a row a user can edit. Implement state transitions as SQL functions, mirrored by the pure functions in src/lib/permissions, and write the policy tests that sign in as each test persona. Then implement the Supabase Repository and swap it in behind the interface. Email sign-in with confirmation, sign-up disabled, and a first-login step that claims an invite by confirmed email. Don't use or assume a service role key. Tell me what you couldn't do from the repo and need me to do in Lovable.
+> Read docs/ARCHITECTURE.md (Data model, Identity and permissions, Hosting and environments). Write the Supabase schema as SQL migrations in supabase/migrations: people, spaces, works, media, marks, invites, user_roles, audit_events, with row-level security on every table. Use a security definer has_role() function and never store roles on a row a user can edit. Implement state transitions as SQL functions, mirrored by the pure functions in src/lib/permissions, and write the policy tests that sign in as each test persona. Then implement the Supabase Repository and swap it in behind the interface. Email sign-in with confirmation, sign-up disabled, and a first-login step that claims an invite by confirmed email. Don't use or assume a service role key. Tell me what you couldn't do from the repo and need me to do in Supabase or Vercel.
 
 ## Review rhythm
 

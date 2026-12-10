@@ -52,7 +52,7 @@ Upload (direct to storage, resumable)
   → Tell the owner when it's ready
 ```
 
-- **Where processing runs is an open decision.** Lovable Cloud gives us storage and database functions, and I haven't found a confirmed place to run ffmpeg. The plan assumes there isn't one.
+- **Where processing runs is an open decision.** Supabase gives us storage and database functions, and Vercel serves a static build, so neither runs ffmpeg for us. The plan assumes there isn't one.
 - **Images:** resized in the browser before upload to 480, 960, 1600 and 2400 on the longest edge, WebP where the browser can encode it and JPEG where it can't. Re-encoding strips EXIF. The untouched original isn't uploaded, because it would carry location data, so the largest rendition stands in for it (ARCHITECTURE.md decisions log).
 - **Built so far (December 2026):** image upload straight to the private bucket with progress on the image and in the side panel, a local preview while it uploads, "Try again" after a failure, and signed links made when an image is shown. Once an upload is finished its files can't change. Not yet: resumable uploads, video, paste, the camera roll, cropping, and deleting files when media is removed.
 - **Video, first approach:** browser-side. The poster and contact sheet frames come from a video element drawn to a canvas. Duration, dimensions and size are read before upload. The author supplies an H.264 MP4 at 1080p or lower. A scrub rendition is attempted in the browser (WebCodecs or ffmpeg.wasm) for short clips. If that's too slow or unreliable on real laptops, Scrub falls back to standard playback for longer videos. This needs a spike in Phase 2.
@@ -63,7 +63,7 @@ Upload (direct to storage, resumable)
 
 ## Delivery
 
-- Lovable Cloud storage. Buckets are private by default and files are served through signed links that expire after an hour, so the app asks for fresh links. Public buckets are blocked by default and an admin has to allow them. Whether a CDN sits in front, and how caching behaves, needs checking.
+- Supabase storage, one private bucket. Files are served through signed links that expire after an hour, made when an image is shown. Supabase serves storage through its CDN, and how signed links cache needs checking.
 - Range requests supported so video starts fast and seeking works.
 - Progressive MP4 to start. HLS adaptive streaming only if bandwidth data says we need it.
 - `internal` media is served through short-lived signed URLs, and only to signed-in Slalom users. Anonymous requests get a 404, never a placeholder that reveals it exists.
@@ -141,5 +141,5 @@ type Media = {
 3. Are 500 MB and 3 GB the right limits?
 4. Who reviews media for client confidentiality, and how fast do they need to turn it around?
 5. Do we need to retain originals, or only renditions?
-6. Does Lovable Cloud storage support resumable uploads, and is there any virus scanning?
+6. Supabase storage supports resumable uploads (TUS), not built yet. Is there any virus scanning we can use?
 7. Can the browser-side video approach hold up for 500 MB files on a normal work laptop?

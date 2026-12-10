@@ -18,18 +18,16 @@ Owner: Tom Dahl (Senior Director of Market Solutions, Central).
 6. `docs/MEDIA.md` for images and video, pipeline, limits and playback rules
 7. `docs/VOICE.md` before writing any user-facing text
 8. `docs/BUILD-PLAN.md` for the current phase and acceptance criteria
-9. `docs/LOVABLE-SETUP.md` for what has to happen in Lovable before the real backend is used
+9. `docs/SETUP.md` for what has to happen in Supabase and Vercel before the real backend is used
 
 ## Current phase
 
-Phase 0 is built. At Tom's direction (December 2026) the Floor experience and the first interactions were pulled forward from Phases 0b and 1, so the feel could be judged early. Phase 2 is in progress: the editor works on local storage. The Supabase schema, policies, repository and sign-in are written and tested on PGlite, and switch on by themselves when Lovable's generated client appears, but no Lovable project is connected yet. Image uploads to storage are built the same way. Next is checking all of it on the dev project. See `docs/NOTES.md` and `docs/LOVABLE-SETUP.md`. Update this line when a phase finishes.
+Phase 0 is built. At Tom's direction (December 2026) the Floor experience and the first interactions were pulled forward from Phases 0b and 1, so the feel could be judged early. Phase 2 is in progress: the editor works on local storage. The Supabase schema, policies, repository, sign-in and image uploads are written and tested on PGlite. They switch on when a build has the Supabase settings, but no Supabase project exists yet. Hosting moved from Lovable to Vercel and Supabase in December 2026. Next is setting those up and checking everything on the dev project. See `docs/NOTES.md` and `docs/SETUP.md`. Update this line when a phase finishes.
 
 ## Stack
 
-Vite, React and TypeScript (strict) with React Router. Tailwind for the frame, CSS custom properties for per-person themes, Motion for UI animation, Zod for schemas, Vitest, Playwright, axe. Hosted on Lovable with Lovable Cloud as the backend (Postgres, auth, storage, realtime). Sign-in is Lovable Cloud email and password with confirmation, no Microsoft or SSO. Data behind a `Repository` interface: JSON in phases 0 to 1, Supabase from phase 2. One shared WebGL canvas for all panels. Media processing is browser-side first, see `docs/MEDIA.md`.
+Vite, React and TypeScript (strict) with React Router. Tailwind for the frame, CSS custom properties for per-person themes, Motion for UI animation, Zod for schemas, Vitest, Playwright, axe. Hosted on Vercel as a static build, with Supabase as the backend (Postgres, auth, storage, realtime). Sign-in is Supabase email and password with confirmation, no Microsoft or SSO. The client is created in `src/lib/backend.ts` from `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`. Data behind a `Repository` interface: JSON in phases 0 to 1, Supabase from phase 2. One shared WebGL canvas for all panels. Media processing is browser-side first, see `docs/MEDIA.md`.
 
-Lovable generated files (the Supabase client and types under `src/integrations`) are not ours. Do not edit them. List here once the project exists:
-- (none yet. This repo isn't connected to a Lovable project. When it is, list the generated files here)
 
 ## Commands
 
@@ -61,11 +59,11 @@ Vite allows one dev server per project, which is why the e2e run reuses 4317.
 
 **Engineering**
 - All data reads and writes go through the `Repository` interface. Components never import seed files or call the backend directly.
-- Claude Code is the only author of application code. Never ask Lovable to change code, because Git sync conflicts follow.
+- Claude Code is the only author of application code.
 - Permissions are enforced in the database (row-level security and SQL functions). UI checks only show or hide controls. Keep `src/lib/permissions` and the SQL functions in agreement, and test both.
 - There is no service role key. Never write code, scripts or docs that assume one.
 - Signing in grants nothing. Rights come from an invite matched to a confirmed email, and from the roles table. Never store roles on a row a user can edit.
-- Database changes are SQL files in `supabase/migrations`. Never change the schema only in Lovable's UI.
+- Database changes are SQL files in `supabase/migrations`. Never change the schema only in Supabase's dashboard.
 - Test personas exist only in the dev project and are compiled out of production builds.
 - Every schema change bumps `version` and adds a migration.
 - No scroll hijacking. Use native scroll with CSS scroll-snap.

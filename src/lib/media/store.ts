@@ -73,7 +73,7 @@ export function storageSigner(db: Backend): Signer {
   };
 }
 
-/** Upload and signing for Lovable Cloud, or null when media stays in the browser (dev personas, demo). */
+/** Upload and signing for Supabase, or null when media stays in the browser (dev personas, demo). */
 export function cloudMedia(db: Backend | null): { upload: Upload; sign: Signer } | null {
   const baseUrl = import.meta.env.VITE_SUPABASE_URL;
   const apiKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;

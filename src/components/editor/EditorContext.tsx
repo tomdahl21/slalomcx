@@ -498,7 +498,7 @@ export function EditorProvider({ children, onPublished }: { children: ReactNode;
           setState((s) => (s.data ? { ...s, data: { ...s.data, media: new Map(s.data.media).set(id, m) } } : s));
           return m;
         }
-        // Lovable Cloud: record the row first (the database only accepts files for a row that's
+        // Supabase: record the row first (the database only accepts files for a row that's
         // uploading), show the block straight away, and upload behind it.
         const files = p.renditions.map((r) => ({
           r,

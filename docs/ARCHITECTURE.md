@@ -1,39 +1,39 @@
 # Architecture
 
-Stack choices, data model, permissions, and how the project runs on Lovable Cloud. Product intent is in [PRD.md](PRD.md).
+Stack choices, data model, permissions, and how the project runs on Vercel and Supabase. Product intent is in [PRD.md](PRD.md).
 
-This version assumes the site is hosted on Lovable, uses Lovable Cloud as its backend, and signs people in with email and password plus a confirmation email. Claude Code in VS Code writes the application code. Lovable hosts it and runs the backend.
+The site is a static build hosted on Vercel. Supabase is the backend: Postgres, sign-in and storage. People sign in with email and password plus a confirmation email. Claude Code in VS Code writes the application code. This replaced Lovable and Lovable Cloud in December 2026 (decisions log), because Lovable creates its own GitHub repo and the one it created wasn't reachable without a Slalom GitHub admin. The setup steps are in [SETUP.md](SETUP.md).
 
 ## Principles
 
-1. **Claude Code writes the code, Lovable runs it.** The repo on GitHub is the source of truth. We don't prompt Lovable to change application code, so two authors never fight over one branch.
+1. **Claude Code writes the code, Vercel and Supabase run it.** The repo on GitHub is the source of truth. Vercel builds every push.
 2. **Permissions live in the database.** Row-level security and database functions decide who can read and change what. The interface only reflects those decisions. A bug in a component must never expose a draft or an internal work.
 3. **Spaces are data, not code.** A person's panel is a validated JSON layout plus a theme. No arbitrary HTML or scripts from users, ever.
 4. **Edit and view are the same renderer.** Edit mode is the viewer with handles on it.
-5. **Stay able to leave.** Moving the backend off Lovable Cloud is manual work, so everything we can keep portable stays portable: code in GitHub, schema in SQL migrations in the repo, all data access behind one interface.
+5. **Stay able to leave.** Everything we can keep portable stays portable: code in GitHub, schema in SQL migrations in the repo, all data access behind one interface.
 6. **Performance is a feature.** Only render what's near the viewer.
 
 ## Recommended stack
 
 | Layer | Choice | Why |
 |---|---|---|
-| App | Vite, React, TypeScript (strict), React Router | What Lovable builds and hosts. A single-page app |
+| App | Vite, React, TypeScript (strict), React Router | A single-page app, built and hosted by Vercel (`vercel.json`) |
 | Styling | Tailwind CSS for the frame, CSS custom properties for per-person themes | Fast to build the frame, themes are runtime values so they need variables |
 | Motion | Motion (motion.dev) for UI and block animation, CSS scroll-snap for navigation | Keep navigation native, animate only what's inside |
 | Shaders and 3D | Three.js with one shared canvas for the whole site, lazy loaded | Browsers limit WebGL contexts, so panels can't own one each |
 | Physics | Matter.js (or a small custom solver) for bench objects | Only runs on the active panel |
 | Validation | Zod | One schema for layouts, themes, forms and payloads |
 | State | React state and URL state first, Zustand only for the editor | Avoid global state until the editor needs it |
-| Backend | Lovable Cloud: Postgres, auth, storage, realtime, functions | Built in, hosted with the app |
+| Backend | Supabase: Postgres, auth, storage, realtime | One project for dev, one for production |
 | Data access | Supabase client behind a `Repository` interface | Components never call the backend directly |
 | Permissions | Row-level security policies and `security definer` functions in SQL migrations | Enforced even if the UI is wrong |
-| Auth | Lovable Cloud email and password, confirmation email required | See Identity |
+| Auth | Supabase email and password, confirmation email required | See Identity |
 | Realtime | Built-in realtime (presence and broadcast), nothing persisted | Ghost cursors and Map warmth, phase 3 |
-| Media storage | Lovable Cloud storage. Private buckets with signed links | See MEDIA.md |
-| Media processing | Browser-side first, external service if needed | Cloud gives us no place to run ffmpeg that we've confirmed. See MEDIA.md |
+| Media storage | Supabase storage. A private bucket with signed links | See MEDIA.md |
+| Media processing | Browser-side first, external service if needed | Nothing hosted runs ffmpeg for us yet. See MEDIA.md |
 | Tests | Vitest for logic, Playwright for flows and screenshots, axe for accessibility, a small suite that signs in as each test persona and probes the policies | |
 
-What Lovable generates (the Supabase client and its generated types, for example) is left alone. Check what the project contains after creation and list those files in `CLAUDE.md`.
+The Supabase client is created in `src/lib/backend.ts` from two build settings. There are no generated files to leave alone.
 
 ## Repository layout
 
@@ -66,7 +66,6 @@ slalomcx/
       capabilities.ts         practice language, placeholder
       prompts.ts              evidence prompts
     styles/
-    integrations/             generated by Lovable, do not edit by hand
   supabase/
     migrations/               every table, policy and function, as SQL
     seed/                     fictional people and test personas, as SQL
@@ -193,15 +192,15 @@ Two implementations:
 
 ### Sign-in
 
-Email and password through Lovable Cloud, with email confirmation required. Auto-confirm stays off, so a confirmed address proves the person controls that mailbox.
+Email and password through Supabase, with email confirmation required. Auto-confirm stays off, so a confirmed address proves the person controls that mailbox.
 
 Signing in gives no rights. Rights come from an `Invite` matched to the confirmed email, which creates a row in `UserRole`. A person without an invite can have an account and see the public site, and nothing more.
 
 Two ways to run it. Start with A.
 
-| | A. Sign-up disabled, invites sent from Lovable | B. Sign-up open, in-app invite list |
+| | A. Sign-up disabled, invites sent from Supabase | B. Sign-up open, in-app invite list |
 |---|---|---|
-| How it works | Turn on "Disable sign-up". A project editor sends invitations or creates users from the Cloud users view | Anyone can create an account. Only emails on our `Invite` list get rights |
+| How it works | Turn off "Allow new users to sign up". A project owner sends invitations or creates users from Supabase's Users view | Anyone can create an account. Only emails on our `Invite` list get rights |
 | Good for | The pilot, 25 to 40 people | 100 or more people, alumni, "pass it on" nominations |
 | Cost | A person with editor access has to invite everyone by hand | Junk accounts. Needs CAPTCHA and a raised email limit |
 | Unknown | | Whether the app can send invitations itself. I couldn't confirm that, so assume it can't |
@@ -223,13 +222,13 @@ A leaver's work email dies, so owners should add a personal email as a second ad
 
 ### Later options
 
-SAML single sign-on with Microsoft Entra ID is available in Lovable Cloud on the same auth system, and Microsoft sign-in works with your own Azure registration. Neither is in scope now. To enforce SSO only, you'd disable email sign-in. Match existing people on email when switching.
+SAML single sign-on with Microsoft Entra ID is available in Supabase on paid plans, and Microsoft sign-in works with your own Azure registration. Neither is in scope now. To enforce SSO only, you'd disable email sign-in. Match existing people on email when switching.
 
 ### Local development and test personas
 
 - `ViewerContext` is derived from the session and the role lookup. Components read it, they don't decide with it.
-- A dev-only persona switcher signs in as seeded test accounts. Create them with the Cloud "Create new user" action, which confirms them automatically.
-- Test accounts must not exist in the production backend. Preferred: a separate Lovable project for development (a remix copies structure without data), with its own seed. Open question: whether two Lovable projects can sync to two branches of one repo. If not, mark test accounts with an `is_test` flag and remove them in a migration before launch.
+- A dev-only persona switcher picks a seeded person locally, over the JSON repository, with no sign-in. To test real sign-in, create persona accounts in the dev Supabase project with "Add user" and auto-confirm (SETUP.md).
+- Test accounts must not exist in the production backend. A separate Supabase project for development, with its own seed. Vercel's Preview environment points at dev and Production at production. Seed rows are marked `is_test` as a second safeguard.
 - The persona switcher is compiled out of production builds.
 
 ### Permission logic exists twice, on purpose
@@ -252,40 +251,31 @@ SAML single sign-on with Microsoft Entra ID is available in Lovable Cloud on the
 
 ## Hosting and environments
 
-- Lovable hosts the app. `slalomcx.com` is attached as a custom domain, and someone with DNS access adds the records.
-- Auth emails come from a generic sender by default. Set up a sender on our own domain under Emails before any real invitations go out, or invites will look like phishing.
-- The email-per-hour limit is a setting. Raise it before launch week.
+- Vercel hosts the static build. Every push to `main` deploys to production, and every other branch gets a preview address. `vercel.json` sends every path to `index.html` and sets a few security headers.
+- `slalomcx.com` is attached in Vercel as a custom domain, and someone with DNS access adds the records.
+- Supabase's built-in email sender is for testing only and sends a handful of emails an hour. Set up custom SMTP on a Slalom-approved domain before any invitations go out, or invites will look like phishing.
 - CAPTCHA is available for sign-up, sign-in and password reset. Turn it on if we open sign-up.
-- Region is chosen once and can't change. Pick it deliberately.
-- Public buckets are blocked by default. An admin has to allow them if published media is served from a public bucket. Otherwise serve everything through signed links, which expire after an hour.
-- Upload size defaults to 2 GB and can be raised to 5 GB in Storage settings. Our limits are lower (MEDIA.md), so set the project limit at 600 MB or so and enforce the per-type limits in the app.
+- Region is chosen once per project and can't change. Pick it deliberately.
+- The media bucket is private. Everything is served through signed links, which expire after an hour.
+- Our upload limits are lower than Supabase's (MEDIA.md). The bucket has its own limit and allowed types as a backstop (`20261210000600_media_uploads.sql`).
 
-Configuration, all in the app and in Lovable's settings rather than a server:
+Configuration, set in Vercel's environment variables and in `.env.development` locally:
 
 ```
-VITE_SUPABASE_URL=            generated by Lovable
-VITE_SUPABASE_PUBLISHABLE_KEY=  generated by Lovable, safe to ship, policies protect the data
-VITE_ENABLE_PERSONAS=false    true only in the dev project
+VITE_SUPABASE_URL=              the project's URL
+VITE_SUPABASE_PUBLISHABLE_KEY=  safe to ship, row-level security protects the data
+VITE_ENABLE_PERSONAS=false      only ever true in local dev builds
 ```
 
-There is no service role key. Lovable Cloud doesn't expose one, so nothing in this repo may assume it.
-
-## Working with Lovable
-
-- Create the project in Lovable with a minimal prompt so the Cloud backend exists, turn on Git sync to a GitHub repo, and clone it. After that, Claude Code writes code.
-- Git sync is two-way and Lovable works on one branch at a time. If both sides change the branch, Lovable pushes to a separate `lovable-sync` branch. Avoid this by not prompting Lovable to edit code.
-- Use Lovable for: hosting, domain, the Cloud users view (invitations, new users), storage and email settings, backups, and applying migrations if needed.
-- Credits are one balance for building, hosting and the backend. Watch usage once real traffic arrives.
-- Database changes are SQL files in `supabase/migrations`. Apply them through Lovable's mechanism, and keep every change as a file in the repo.
+There is no service role key in the app, in Vercel or in the repo. Nothing may assume one. Admin jobs on the dev project run in Supabase's SQL editor as the project owner.
 
 ## Exit plan
 
 If we ever need to leave:
 1. The front end is a static build and can be hosted anywhere.
-2. The schema, policies and functions are in `supabase/migrations`.
-3. Data and files are exported from Cloud, then loaded into a Supabase project we own.
-4. There is no one-click move, and auth users have to be re-imported, so people verify their email again.
-Plan for a day or two of work and a short notice to the team. Don't let anything depend on a Cloud-only feature without writing it down in the decisions log.
+2. The schema, policies and functions are in `supabase/migrations`, and apply to any Postgres with Supabase's `auth` and `storage` schemas.
+3. Data and files are exported from Supabase with its standard tools.
+4. Auth users move with a database dump. Moving off Supabase auth entirely would mean people verify their email again.
 
 ## Seed data
 
@@ -316,11 +306,12 @@ If the renderer holds up against this set, it will hold up against the real team
 
 | Decision | Status | Notes |
 |---|---|---|
-| Host and backend on Lovable Cloud | Decided | Approved for another project, confirm it covers this data |
-| Claude Code writes all application code | Decided | Avoids Git sync conflicts |
-| Vite, React, TypeScript | Decided | What Lovable builds |
+| Host and backend on Lovable Cloud | Superseded (December 2026) | Lovable always creates its own GitHub repo. The one it made sat in the Slalom organisation, where Tom's account couldn't reach it without an admin |
+| Host on Vercel, backend on Supabase | Decided (Tom, December 2026) | The code needed only a new client file and `vercel.json`. Open: Slalom approval for Vercel and Supabase holding colleagues' data (Lovable's approval doesn't carry over), and who pays for the paid plans |
+| Claude Code writes all application code | Decided | One author, one source of truth |
+| Vite, React, TypeScript | Decided | A static build any host can serve |
 | Email sign-in with confirmation, no Microsoft or SSO | Decided | Descoped. SAML stays available later |
-| Sign-up disabled for the pilot, invites from Lovable | Proposed | Switch to open sign-up plus in-app invite list when it gets tedious |
+| Sign-up disabled for the pilot, invites from Supabase | Proposed | Switch to open sign-up plus in-app invite list when it gets tedious |
 | Rights come from invites and roles, not from signing in | Decided | |
 | Permissions enforced in row-level security and SQL functions | Decided | UI checks are hints only |
 | Native scroll-snap, no scroll hijack | Decided | Accessibility and trackpad behavior |
@@ -328,9 +319,9 @@ If the renderer holds up against this set, it will hold up against the real team
 | One shared WebGL canvas | Decided | Context limits and memory |
 | Interaction Lab before the Floor is finished | Decided | The feel of the site is settled first |
 | Video processing path | Open | Browser-side first. External service if that isn't good enough. See MEDIA.md |
-| Dev and production separation | Open | Separate Lovable project preferred. Check Git sync for two projects |
+| Dev and production separation | Decided | Two Supabase projects. Vercel Preview uses dev, Production uses production |
 | Per-person share cards | Open | Phase 4 spike |
-| Lovable plan, storage and bandwidth cost | Open | Needs a plan check |
+| Vercel and Supabase plans, storage and bandwidth cost | Open | Vercel's free plan is non-commercial only. Supabase's free plan pauses idle projects |
 | Vite 8, React 19, React Router 8, Tailwind 4 | Decided (Phase 0) | Dev server fixed on port 4317. Vitest 5 installed with `--legacy-peer-deps` because of an npm resolver bug, not a real conflict |
 | JSON repository runs in the browser | Decided (phases 0 to 1) | Ships all fictional seed data and filters with `src/lib/permissions`. Fine for fictional data only. Real data is filtered by row-level security |
 | `Work.mediaIds` instead of `Work.media: Media[]` | Decided (Phase 0) | Works point at Media by id, like blocks do |
@@ -359,13 +350,13 @@ If the renderer holds up against this set, it will hold up against the real team
 | State changes only through SQL functions | Decided | `save_space_draft`, `submit_draft`, `publish_draft`, `request_changes`, `set_space_state`. They check the caller and write the audit trail. Errors use fixed codes that `src/lib/repo/supabase.ts` maps to the app's error types |
 | Layouts validated in SQL too | Decided | `space_doc_problems` mirrors the Zod schemas (block types and fields, lengths, link allowlist, grid, accent contrast) and backs a check constraint on both space tables. Parity tests keep the lists in step |
 | App ids in the database | Decided | People, works and media keep their text ids (p01, w-..., m-...), so seed, JSON and SQL agree. Auth users link to a person when an invite is claimed |
-| First admin by bootstrap list | Decided | `admin_bootstrap` holds the address allowed to become the first admin, added by hand in Lovable and never committed. `bootstrap_admin()` works once |
+| First admin by bootstrap list | Decided | `admin_bootstrap` holds the address allowed to become the first admin, added by hand in the SQL editor and never committed. `bootstrap_admin()` works once |
 | Seed as SQL generated from the same source | Decided | `npm run seed` writes `supabase/seed/seed.sql` with every person marked `is_test` and an unclaimed invite per persona at `<id>@personas.slalomcx.test` |
 | When an update needs review | Decided (Tom, December 2026) | A person's first publish always goes to a curator. After that, an update goes live when the owner presses Publish, unless it adds images or video a curator hasn't seen, adds a project a curator hasn't seen, or makes a checked project or image more visible. Those go to review, as do drafts with changes requested and panels that are down. The rule is `src/lib/review.ts` and `review_reasons` in SQL, enforced by `submit_draft`, with a parity test across the seed |
 | What visitors are held to | Decided | Works and media save straight to their tables, so the record of what a curator checked (`reviewed_items`) also limits reads: anyone but the owner and staff sees only checked items, at the stricter of their visibility now and when checked. The profile photo follows the plain rule, because profile details go live without review. The seed counts as checked |
 | `trusted` role | Superseded | The rule above covers routine edits for everyone, so `trusted` has no effect. Keep or drop it when roles are next revisited |
-| Where the viewer comes from | Decided | Three modes (`authMode` in `src/lib/auth`): dev personas when `VITE_ENABLE_PERSONAS` is on in a dev build, Lovable Cloud sign-in when the generated client exists, otherwise everyone is a visitor. Cloud mode also switches the repository to Supabase |
-| Picking up Lovable's client | Decided | `src/lib/backend.ts` finds `src/integrations/supabase/client.ts` with an `import.meta.glob`, so the app builds before the file exists and switches on when it appears, without editing it |
+| Where the viewer comes from | Decided | Three modes (`authMode` in `src/lib/auth`): dev personas when `VITE_ENABLE_PERSONAS` is on in a dev build, Supabase sign-in when the Supabase settings are present, otherwise everyone is a visitor. Cloud mode also switches the repository to Supabase |
+| Supabase client | Decided | `src/lib/backend.ts` creates it with supabase-js when `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` are set. Implicit flow, so invite and reset links carry their type in the URL hash. It ships in every build, adding about 50 KB compressed |
 | Invite and reset links | Decided | Both land on `/welcome`, which asks for a password. A small inline script in `index.html` notes the link type before the auth client clears the URL. Minimum password length is 10 |
 | Sign-in messages | Decided | Never say whether an address has an account. A reset request always gets the same answer, except a rate limit |
 | Media rows hold paths, not links | Decided | Renditions are written `storage://media/{owner}/{id}/{file}`. Links are signed when an image is shown (`src/lib/media/signed.ts`), batched and reused for 50 minutes. Rows round-trip unchanged, and a takedown ends access within an hour |
@@ -374,4 +365,4 @@ If the renderer holds up against this set, it will hold up against the real team
 | No original upload | Decided | The untouched original would carry EXIF, including location. The largest rendition stands in for it. Revisit if a re-processing pipeline needs true originals |
 | Block limit per panel | Decided (Tom, December 2026) | 40, as the schema and the SQL validation already enforce. EXPERIENCE.md said 12 and now says 40. Free layout still fits about a dozen |
 | Autosave doesn't publish | Decided | Autosave keeps a draft. Going live takes a Publish press, so half-typed text never reaches visitors |
-| Supabase repository written against a small interface | Decided | `SupabaseLike` covers the calls it makes. The client Lovable generates satisfies it, so supabase-js isn't a dependency until the project is connected |
+| Supabase repository written against a small interface | Decided | `SupabaseLike` covers the calls it makes. supabase-js satisfies it, and the tests drive it over PGlite |

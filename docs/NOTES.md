@@ -40,6 +40,13 @@ Second pass:
 
 Not yet: video upload, cropping, touch dragging (touch uses the buttons, so it never fights with scrolling), and a statement on a narrow free block can overflow its box.
 
+## Moved to Vercel and Supabase (December 2026)
+
+- Lovable can't connect to an existing repo, and the repo it created sat in the Slalom GitHub organisation, out of reach without an admin. Tom chose Vercel for hosting and Supabase for the backend.
+- Code change: `src/lib/backend.ts` now creates the client with supabase-js from two build settings, and `vercel.json` serves the single-page app. Nothing else changed: sign-in, uploads and the migrations were already written against Supabase.
+- `docs/LOVABLE-SETUP.md` became `docs/SETUP.md`. Earlier notes below mention Lovable; they describe what was true then.
+- Open: Slalom approval for Vercel and Supabase, and paid plans.
+
 ## Uploads (December 2026)
 
 - With Lovable Cloud, images are resized in the browser to four sizes and uploaded straight to the private bucket. The block appears at once with a local preview, a thin progress bar runs along the bottom of the image, and the side panel shows the percentage and, after a failure, Try again. Alt text typed while it uploads is kept.

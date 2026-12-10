@@ -1,5 +1,5 @@
 /**
- * Signing in with Lovable Cloud, apart from React so it can be tested against the real database
+ * Signing in with Supabase, apart from React so it can be tested against the real database
  * functions. The provider in ./index.tsx subscribes to it.
  *
  * Signing in grants nothing (ARCHITECTURE.md). After sign-in we ask the database to claim an invite for

@@ -1,4 +1,4 @@
-/** Media for this build: Lovable Cloud storage when signing in with it, otherwise kept in the browser. */
+/** Media for this build: Supabase storage when signing in with it, otherwise kept in the browser. */
 import { authMode } from "@/lib/auth";
 import { backend } from "@/lib/backend";
 import { setSigner } from "./signed";

@@ -98,7 +98,7 @@ Details and acceptance criteria are in [BUILD-PLAN.md](BUILD-PLAN.md).
 
 **Phase 3, The Question.** "Why here" answers, theme view, collaboration threads between panels, visitor interactions.
 
-**Phase 4, Real environment.** Production Lovable project, custom domain, email sender domain, moderation hardening, media storage settings, share cards, security pass.
+**Phase 4, Real environment.** Production Supabase project and Vercel environment, custom domain, email sender domain, moderation hardening, media storage settings, share cards, security pass.
 
 **Phase 5, Open the doors.** Alumni invite flow, public versus internal visibility, analytics, curator tools.
 
@@ -153,7 +153,7 @@ P0 means the product doesn't make sense without it. P1 is expected at launch. P2
 
 ### Accounts and roles
 - P0 (dev) Persona switcher with seeded test accounts to test member, curator, admin flows.
-- P0 (deployed) Email and password sign-in with a confirmation email, through Lovable Cloud. People enter their own name, title, office and photo. Signing in grants nothing: only people with an invite get a panel.
+- P0 (deployed) Email and password sign-in with a confirmation email, through Supabase. People enter their own name, title, office and photo. Signing in grants nothing: only people with an invite get a panel.
 - P0 Invite list managed by curators or admins. A curator checks each new person before their first publish.
 - P0 Roles: visitor, member (own panel), curator (publish, theme tags, takedown), admin.
 - P1 Alumni accounts via invite and email link.
@@ -170,7 +170,7 @@ P0 means the product doesn't make sense without it. P1 is expected at launch. P2
 - **Privacy:** Only what a person enters and chooses to show is published. Individual control over photo, office, and years. Right to remove their panel at any time, the same day.
 - **Security:** No user-supplied scripts. Uploaded files are re-encoded. Content security policy enforced. Admin actions audited.
 - **Brand:** Slalom brand typography and color rules in the frame. See [DESIGN.md](DESIGN.md).
-- **Portability:** Code lives in GitHub, the schema lives in SQL migrations in the repo, and the front end is a static build. Moving the backend off Lovable Cloud is manual work, so treat Lovable as a long-term choice.
+- **Portability:** Code lives in GitHub, the schema lives in SQL migrations in the repo, and the front end is a static build on Vercel. The backend is Supabase, which moved from Lovable Cloud in December 2026 (ARCHITECTURE.md decisions log).
 
 ## 10. Metrics
 
@@ -191,7 +191,7 @@ P0 means the product doesn't make sense without it. P1 is expected at launch. P2
 | Heavy visuals hurt performance and accessibility | Mount only nearby panels, budgets, reduced-motion path, test with axe and real keyboard use |
 | Becomes a maintenance burden | Named curator, refresh rhythm, onboarding and offboarding hooks |
 | Identity is self-asserted, with no directory check | Invite list matched on confirmed email, curator check before a person's first publish, SAML single sign-on stays available later |
-| Backend on Lovable Cloud is hard to leave | Everything in GitHub, schema as SQL migrations, one Repository interface, exit plan in ARCHITECTURE.md |
+| Backend on Supabase is hard to leave | Everything in GitHub, schema as SQL migrations, one Repository interface, exit plan in ARCHITECTURE.md |
 | Invite and confirmation emails look like spam or phishing | Sender on our own domain before the first invite, a heads-up message to the team, a test across real inboxes |
 | Scope creep into "creative playground" | Phase gates in BUILD-PLAN, cut list kept there |
 | Interactions are clever but slow, or break on touch and keyboard | Every interaction has a budget, a fallback, and passes the Lab review before it joins the kit |
@@ -205,7 +205,7 @@ These need an answer from Tom or someone he names. Defaults in brackets are what
 1. Who is the first audience at public launch: team and recruits, or clients as well? [team and recruits]
 2. Is the site public on the internet, internal behind sign-in, or both with different content? [public view of published panels, edit behind sign-in]
 3. Is email sign-in with an invite list acceptable to Slalom security for the pilot, and do we want SAML single sign-on later? [yes for the pilot, revisit at 100 or more people]
-4. Who adds the DNS records for slalomcx.com, and who owns the Lovable workspace and its credits? [Tom, IT for DNS]
+4. Who adds the DNS records for slalomcx.com, and who owns the Vercel and Supabase accounts and pays for them? [Tom, IT for DNS]
 5. Who owns confidentiality review for work blocks (Marketing, Legal, practice leads)? [practice-level curator plus Marketing]
 6. Is Avenir licensed for web use on this domain? [assume yes through Slalom brand, confirm]
 7. Do we use the Slalom wordmark in the frame, and who approves a sub-brand look for slalomcx.com? [yes, small, brand team approves]
@@ -214,12 +214,12 @@ These need an answer from Tom or someone he names. Defaults in brackets are what
 10. Alumni: who is invited, who approves, and is it opt-in for the person leaving? [opt-in, curator approves]
 11. Do we want an AI-assisted anything (theme clustering, writing prompts)? [not in v1]
 12. Is "Open Studio" the name, or do we want one? [placeholder]
-13. Which Lovable plan covers storage and bandwidth for video, and who pays? [Lovable Cloud storage, owner TBD]
+13. Which Supabase plan covers storage and bandwidth for video, and who pays? [Supabase storage, owner TBD]
 14. Are video and image limits right (500 MB video, 5 minutes, 3 GB per person)? [yes as defaults]
 15. Are third-party embeds (YouTube, Vimeo, Loom) allowed from a Slalom domain? [yes, click to load]
 16. Is presence (anonymous live cursors) acceptable from a privacy standpoint, internally and publicly? [yes, nothing stored, opt-out available]
-17. Does the approval Lovable already has at Slalom cover staff photos, bios and excerpts of client work? [to confirm with whoever approved it]
-18. Can two Lovable projects (dev and production) sync to two branches of one repo? [check, otherwise flag and remove test accounts before launch]
+17. Are Vercel and Supabase approved at Slalom for staff photos, bios and excerpts of client work? Lovable's approval doesn't carry over. [to confirm, December 2026]
+18. Dev and production separation. [Resolved: two Supabase projects, Vercel Preview on dev and Production on production]
 19. How is video processed: in the browser, or by an external service that Slalom must approve? [browser first, see MEDIA.md]
 
 ## 13. Reference sites

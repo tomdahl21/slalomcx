@@ -21,7 +21,7 @@ export const personasEnabled = import.meta.env.DEV && import.meta.env.VITE_ENABL
 
 /**
  * Where the viewer comes from. Personas win in dev, so the demo keeps working with a backend connected.
- * "cloud" is Lovable Cloud sign-in. "none" is a build with neither: everyone is a visitor.
+ * "cloud" is Supabase sign-in. "none" is a build with neither: everyone is a visitor.
  */
 export const authMode: "personas" | "cloud" | "none" = personasEnabled ? "personas" : backend ? "cloud" : "none";
 

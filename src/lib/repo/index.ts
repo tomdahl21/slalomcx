@@ -26,19 +26,22 @@ function loadOverlay(): Overlay | undefined {
 }
 
 /**
- * The only way components reach data. Supabase (Lovable Cloud) when the app signs in with it, using the
+ * The only way components reach data. Supabase when the app signs in with it, using the
  * signed-in user's session. Otherwise the JSON repository. `VITE_REPO_DRIVER` overrides the choice.
  *
  * The JSON driver ships all fictional seed data to the browser and filters there, and keeps
  * edits in this browser's localStorage. Fine for a demo with fictional data. Real data is filtered
- * by row-level security and stored in Lovable Cloud, never here.
+ * by row-level security and stored in Supabase, never here.
  */
 export function getRepository(): Repository {
   if (instance) return instance;
-  // Lovable Cloud when signing in with it. Personas and backend-less builds use the JSON repository.
+  // Supabase when signing in with it. Personas and backend-less builds use the JSON repository.
   const driver = import.meta.env.VITE_REPO_DRIVER ?? (authMode === "cloud" ? "supabase" : "json");
   if (driver === "supabase") {
-    if (!backend) throw new Error("VITE_REPO_DRIVER is supabase, but there's no Lovable Cloud client yet.");
+    if (!backend)
+      throw new Error(
+        "VITE_REPO_DRIVER is supabase, but VITE_SUPABASE_URL or VITE_SUPABASE_PUBLISHABLE_KEY isn't set.",
+      );
     instance = createSupabaseRepository(backend);
     return instance;
   }
