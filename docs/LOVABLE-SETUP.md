@@ -6,10 +6,11 @@ The database side is already written and tested: `supabase/migrations` holds the
 
 ## 1. Create the project and connect Git
 
-1. Create a Lovable project with a minimal prompt so the Cloud backend exists. Choose the region deliberately, because it can't change later.
-2. Turn on GitHub sync and connect it to the existing repo, `tomdahl21/slalomcx` (branch `main`).
-3. Don't prompt Lovable to change code. Claude Code writes all application code (CLAUDE.md).
-4. Send Claude Code the paths of the files Lovable generated, usually `src/integrations/supabase/client.ts` and `types.ts`. They get listed in CLAUDE.md as files we never edit. The app picks up `src/integrations/supabase/client.ts` by itself (`src/lib/backend.ts`), as long as it exports `supabase` and the build has `VITE_SUPABASE_URL`. If the file or export is named differently, say so.
+1. Create a Lovable project with a minimal prompt and turn on Cloud, so the backend and the generated client files exist. Choose the region deliberately, because it can't change later.
+2. Connect GitHub from Lovable. Lovable can't connect to an existing repository and always creates a new one, so it can't use `tomdahl21/slalomcx` directly. Send Claude Code the new repo's name.
+3. Claude Code merges this codebase into that repo, keeping Lovable's generated client files, and pushes to its `main`. Lovable picks it up through two-way sync. From then on the new repo is the working repo and `tomdahl21/slalomcx` is an archive. Don't zip and upload: Lovable doesn't import code that way.
+4. Don't prompt Lovable to change code. Claude Code writes all application code (CLAUDE.md).
+5. Send Claude Code the paths of the files Lovable generated, usually `src/integrations/supabase/client.ts` and `types.ts`. They get listed in CLAUDE.md as files we never edit. The app picks up `src/integrations/supabase/client.ts` by itself (`src/lib/backend.ts`), as long as it exports `supabase` and the build has `VITE_SUPABASE_URL`. If the file or export is named differently, say so.
 
 ## 2. Sign-in settings
 
