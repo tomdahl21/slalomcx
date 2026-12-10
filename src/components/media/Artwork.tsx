@@ -2,6 +2,9 @@ import { useId } from "react";
 import type { Media } from "@/lib/schema";
 import { hash, seeded } from "@/lib/color";
 import type { Swatch } from "./palette";
+import { useMaybeEditor } from "@/components/editor/EditorContext";
+import { useResolvedUrls } from "@/lib/media/signed";
+import "@/lib/media/cloud";
 
 /**
  * Stand-in for a real image until the Phase 0b sample set and the Phase 2 upload pipeline exist.
@@ -13,27 +16,68 @@ export function Artwork({
   swatch,
   className,
   fit = "cover",
+  showUpload = true,
 }: {
   media: Media;
   swatch: Swatch;
   className?: string;
   fit?: "cover" | "contain";
+  /** Upload progress over the image. Off for thumbnails, which have no room for it. */
+  showUpload?: boolean;
 }) {
   const uid = useId().replace(/:/g, "");
-  const real = media.renditions[0]?.url;
-  if (real) {
+  const ed = useMaybeEditor();
+  const resolved = useResolvedUrls(media.renditions.map((r) => r.url));
+  if (media.renditions.length) {
     // A real upload. The focal point decides what stays in frame when it's cropped.
-    return (
+    const preview = ed?.previews[media.id];
+    const upload = ed?.uploads[media.id];
+    const ready = media.renditions.map((r, i) => ({ r, url: resolved[i] })).filter((x) => x.url);
+    const main = ready.filter((x) => Number(x.r.label) <= 1600).at(-1) ?? ready.at(-1);
+    const src = preview ?? main?.url ?? media.blurDataUrl;
+    const srcSet =
+      !preview && ready.length > 1 && ready.every((x) => x.r.width)
+        ? ready.map((x) => `${x.url} ${x.r.width}w`).join(", ")
+        : undefined;
+    const img = src ? (
       <img
-        src={real}
+        src={src}
+        srcSet={srcSet}
+        sizes={srcSet ? "(max-width: 640px) 100vw, 60vw" : undefined}
         alt={media.decorative ? "" : (media.alt ?? "")}
-        className={className}
+        className={`${className ?? ""}${!preview && !main ? " media-blur" : ""}`}
         draggable={false}
         style={{
           objectFit: fit,
           objectPosition: `${(media.focal?.x ?? 0.5) * 100}% ${(media.focal?.y ?? 0.5) * 100}%`,
+          backgroundColor: media.dominantColors?.[0],
         }}
       />
+    ) : (
+      <span className={className} style={{ display: "block", backgroundColor: media.dominantColors?.[0] }} />
+    );
+    if (!upload || !ed || !showUpload) return img;
+    // Uploading, shown in place. The editor keeps working while it runs.
+    return (
+      <span className={`${className ?? ""} media-uploading`}>
+        {img}
+        <span className="media-progress">
+          {upload.failed ? (
+            // Words only: in edit mode the block's handle sits over the image. Try again is in the side panel.
+            <span className="media-progress-failed">The upload stopped. Select the image to try again.</span>
+          ) : (
+            <span
+              role="progressbar"
+              aria-label="Uploading"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={Math.round(upload.progress * 100)}
+              className="media-progress-bar"
+              style={{ ["--p" as string]: upload.progress }}
+            />
+          )}
+        </span>
+      </span>
     );
   }
   const h = hash(media.id);

@@ -22,7 +22,7 @@ Owner: Tom Dahl (Senior Director of Market Solutions, Central).
 
 ## Current phase
 
-Phase 0 is built. At Tom's direction (December 2026) the Floor experience and the first interactions were pulled forward from Phases 0b and 1, so the feel could be judged early. Phase 2 is in progress: the editor works on local storage. The Supabase schema, policies, repository and sign-in are written and tested on PGlite, and switch on by themselves when Lovable's generated client appears, but no Lovable project is connected yet. Storage uploads are next. See `docs/NOTES.md` and `docs/LOVABLE-SETUP.md`. Update this line when a phase finishes.
+Phase 0 is built. At Tom's direction (December 2026) the Floor experience and the first interactions were pulled forward from Phases 0b and 1, so the feel could be judged early. Phase 2 is in progress: the editor works on local storage. The Supabase schema, policies, repository and sign-in are written and tested on PGlite, and switch on by themselves when Lovable's generated client appears, but no Lovable project is connected yet. Image uploads to storage are built the same way. Next is checking all of it on the dev project. See `docs/NOTES.md` and `docs/LOVABLE-SETUP.md`. Update this line when a phase finishes.
 
 ## Stack
 

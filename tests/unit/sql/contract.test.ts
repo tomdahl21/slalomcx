@@ -202,6 +202,23 @@ describe.each(impls)("%s repository", (_name, run) => {
       expect((await as(anon).listWorks("p01", { asViewer: anon })).map((w) => w.id)).toContain(internal.id);
     }));
 
+  it("keeps finished media's files as they were, while alt text can change", () =>
+    run(async (as) => {
+      const up = photo("m-p02-up", {
+        status: "uploading",
+        originalKey: "p02/m-p02-up/960.webp",
+        renditions: [{ label: "960", url: "storage://media/p02/m-p02-up/960.webp", mime: "image/webp", bytes: 10 }],
+      });
+      await as(jo).saveMedia(up, jo);
+      const ready = { ...up, status: "ready" as const };
+      await as(jo).saveMedia(ready, jo);
+      await as(jo).saveMedia({ ...ready, alt: "My desk" }, jo);
+      await expect(
+        as(jo).saveMedia({ ...ready, renditions: [{ ...ready.renditions[0], bytes: 11 }] }, jo),
+      ).rejects.toBeInstanceOf(PermissionError);
+      await expect(as(jo).saveMedia({ ...ready, status: "uploading" }, jo)).rejects.toBeInstanceOf(PermissionError);
+    }));
+
   it("lets owners save their own work only", () =>
     run(async (as) => {
       const work: Work = {

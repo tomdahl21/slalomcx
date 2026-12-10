@@ -40,6 +40,14 @@ Second pass:
 
 Not yet: video upload, cropping, touch dragging (touch uses the buttons, so it never fights with scrolling), and a statement on a narrow free block can overflow its box.
 
+## Uploads (December 2026)
+
+- With Lovable Cloud, images are resized in the browser to four sizes and uploaded straight to the private bucket. The block appears at once with a local preview, a thin progress bar runs along the bottom of the image, and the side panel shows the percentage and, after a failure, Try again. Alt text typed while it uploads is kept.
+- Rows store paths, and links are signed when an image is shown, an hour at a time.
+- Closed a gap: a finished image's files could have been swapped in place, past review. The database now refuses that, refuses overwrites in storage, and only takes files for media that's still uploading.
+- Without a backend (dev personas, demo) images stay in the browser as before.
+- Checked in a throwaway build with a fake client, at 1440 and 390: failure, retry, progress, finish. Not yet against real Lovable storage. On a phone the side panel covers the bottom of the image, so the failure shows in the panel rather than on the image.
+
 ## Sign-in (December 2026)
 
 - `/sign-in` (email and password, reset link) and `/welcome` (choose a password after an invite or reset link). A "Sign in" button in the frame for visitors, and "Signed in as … · Sign out" at the bottom for members.

@@ -498,6 +498,7 @@ function ImageMeta({ m, onRemove }: { m: Media; onRemove?: () => void }) {
           />
           It's decorative, there's nothing to describe
         </label>
+        <UploadState id={m.id} />
         {onRemove && (
           <button type="button" className="ed-link self-start" onClick={onRemove}>
             Take out of this block
@@ -505,6 +506,27 @@ function ImageMeta({ m, onRemove }: { m: Media; onRemove?: () => void }) {
         )}
       </div>
     </div>
+  );
+}
+
+/** How an upload is going, with a way to try again. The image on the panel shows the same thing. */
+function UploadState({ id }: { id: string }) {
+  const ed = useEditor();
+  const u = ed.uploads[id];
+  if (!u) return null;
+  if (u.failed)
+    return (
+      <div className="drawer-error flex flex-col items-start gap-2" role="alert">
+        <span>The upload stopped. {u.failed}</span>
+        <button type="button" className="ed-btn" onClick={() => ed.retryUpload(id)}>
+          Try again
+        </button>
+      </div>
+    );
+  return (
+    <p className="drawer-hint" role="status">
+      Uploading, {Math.round(u.progress * 100)}%. You can keep working.
+    </p>
   );
 }
 
@@ -536,7 +558,12 @@ function FocalPicker({ m }: { m: Media }) {
         set(f.x + d[0], f.y + d[1]);
       }}
     >
-      <Artwork media={m} swatch={swatchFor(m, THUMB)} className="pointer-events-none h-full w-full" />
+      <Artwork
+        media={m}
+        swatch={swatchFor(m, THUMB)}
+        className="pointer-events-none h-full w-full"
+        showUpload={false}
+      />
       <span className="ed-focal-dot" style={{ left: `${f.x * 100}%`, top: `${f.y * 100}%` }} aria-hidden />
     </button>
   );
@@ -560,7 +587,7 @@ function SingleImageForm({ b, set }: { b: Extract<Block, { type: "portrait" | "o
     <>
       {m && (
         <div className="ed-thumb is-large">
-          <Artwork media={m} swatch={swatchFor(m, THUMB)} className="h-full w-full" />
+          <Artwork media={m} swatch={swatchFor(m, THUMB)} className="h-full w-full" showUpload={false} />
         </div>
       )}
       <TextField

@@ -53,7 +53,8 @@ Upload (direct to storage, resumable)
 ```
 
 - **Where processing runs is an open decision.** Lovable Cloud gives us storage and database functions, and I haven't found a confirmed place to run ffmpeg. The plan assumes there isn't one.
-- **Images:** resized in the browser before upload (several widths, WebP or AVIF where the browser can encode them). The original is kept.
+- **Images:** resized in the browser before upload to 480, 960, 1600 and 2400 on the longest edge, WebP where the browser can encode it and JPEG where it can't. Re-encoding strips EXIF. The untouched original isn't uploaded, because it would carry location data, so the largest rendition stands in for it (ARCHITECTURE.md decisions log).
+- **Built so far (December 2026):** image upload straight to the private bucket with progress on the image and in the side panel, a local preview while it uploads, "Try again" after a failure, and signed links made when an image is shown. Once an upload is finished its files can't change. Not yet: resumable uploads, video, paste, the camera roll, cropping, and deleting files when media is removed.
 - **Video, first approach:** browser-side. The poster and contact sheet frames come from a video element drawn to a canvas. Duration, dimensions and size are read before upload. The author supplies an H.264 MP4 at 1080p or lower. A scrub rendition is attempted in the browser (WebCodecs or ffmpeg.wasm) for short clips. If that's too slow or unreliable on real laptops, Scrub falls back to standard playback for longer videos. This needs a spike in Phase 2.
 - **Video, if the browser isn't good enough:** an external transcoding step that reads from storage and writes renditions back, either a managed video service or a small container. Anything third party needs Slalom approval.
 - The steps in the pipeline above are the target. Which ones run in the browser, which in a service, and which we skip (virus scanning, for example) is decided in Phase 2.

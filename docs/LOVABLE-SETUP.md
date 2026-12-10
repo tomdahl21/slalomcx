@@ -26,6 +26,8 @@ Under Cloud, Users or Auth settings:
 
 Apply every file in `supabase/migrations`, oldest first, through Lovable's migration mechanism or the SQL editor. Don't make schema changes in Lovable's table editor. Every change has to exist as a file in the repo.
 
+`20261210000600_media_uploads.sql` sets the media bucket's size limit and allowed file types. If Lovable doesn't allow that update, set them in the storage settings instead: 500 MB, and the types listed in that file.
+
 If a migration fails, send Claude Code the exact error. These were tested on Postgres with stand-ins for Supabase's `auth` and `storage` schemas, not on Lovable Cloud itself. Three things are worth checking:
 
 - The foreign keys to `auth.users`.
@@ -75,5 +77,5 @@ select public.grant_role('p11', 'admin');
 
 - The Supabase repository is wired: with the generated client present and personas off, the app reads and writes Lovable Cloud. The dev persona switcher still uses the JSON repository.
 - Sign-in is built (`/sign-in` and `/welcome`). It turns on by itself when the generated client appears. On each sign-in it calls `claim_invite()` and `bootstrap_admin()`, then reads the person and roles. Check it end to end on the dev project: an invite link, choosing a password, signing in, a reset link, and an account with no invite.
-- Uploads to the `media` bucket at `{personId}/{mediaId}/{file}` with progress shown in place, replacing the data URLs the demo stores in the browser.
+- Uploads to the `media` bucket are built. They switch on with sign-in and need `VITE_SUPABASE_PUBLISHABLE_KEY` as well as `VITE_SUPABASE_URL`. Check one upload end to end on the dev project, including that a visitor can't load the file until a curator has published it.
 - A short smoke test against the dev project as each persona, to confirm the PGlite results hold on Lovable Cloud.

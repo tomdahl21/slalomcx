@@ -10,7 +10,14 @@ import {
   Work,
 } from "@/lib/schema";
 import type { Actor } from "@/lib/auth/viewer";
-import { canSeeChecked, canSeeSpace, canTransition, canWriteSpace, viewPerson } from "@/lib/permissions";
+import {
+  canSeeChecked,
+  canSeeSpace,
+  canTransition,
+  canWriteSpace,
+  mediaChangeProblem,
+  viewPerson,
+} from "@/lib/permissions";
 import type { ViewerContext } from "@/lib/auth/viewer";
 import { emptyBaseline, recordChecked, reviewReasons, type Baseline } from "@/lib/review";
 import { NotFoundError, PermissionError, PublishBlockedError, type PeopleFilter, type Repository } from "./types";
@@ -369,6 +376,8 @@ export function createJsonRepository(seed: SeedData, opts: RepoOptions | (() => 
       const i = media.findIndex((x) => x.id === parsed.id);
       if (i >= 0 && media[i].ownerId !== parsed.ownerId)
         throw new PermissionError("That media belongs to someone else.");
+      const problem = mediaChangeProblem(i >= 0 ? media[i] : undefined, parsed);
+      if (problem) throw new PermissionError(problem);
       if (i >= 0) media[i] = parsed;
       else media.push(parsed);
       touched.media.add(parsed.id);

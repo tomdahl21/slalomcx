@@ -4,7 +4,9 @@ import { getRepository, PublishBlockedError, type PersonPatch } from "@/lib/repo
 import { Block, Space, Theme, type Media, type Pos, type PublishIssue, type Work } from "@/lib/schema";
 import { mediaIdsOf } from "@/lib/schema/space";
 import { STARTER_THEMES, type StarterId } from "@/lib/theme/starters";
-import { processImage, MediaLimitError } from "@/lib/media/resize";
+import { blobToDataUrl, processImage, MediaLimitError } from "@/lib/media/resize";
+import { cloud } from "@/lib/media/cloud";
+import { mediaPath, storedUrl, UploadError } from "@/lib/media/store";
 import type { PanelData } from "@/components/floor/data";
 import { clampPos, moveTo, placeNew, toFree, toStack } from "@/lib/layout";
 import type { ReviewReason } from "@/lib/review";
@@ -29,6 +31,10 @@ type EditorState = {
   canRedo: boolean;
   /** Why the saved draft needs a curator. Empty: Publish puts it live. Null: nothing saved to send yet. */
   reasons: ReviewReason[] | null;
+  /** Uploads in progress, by media id: 0 to 1, and why it stopped if it did. */
+  uploads: Record<string, { progress: number; failed?: string }>;
+  /** Local previews of images still uploading, by media id. */
+  previews: Record<string, string>;
 };
 
 type EditorApi = EditorState & {
@@ -57,6 +63,7 @@ type EditorApi = EditorState & {
   addImages: (files: FileList | File[], into?: string) => Promise<void>;
   replaceImage: (blockId: string, file: File) => Promise<void>;
   uploadImage: (file: File) => Promise<Media | null>;
+  retryUpload: (mediaId: string) => void;
   updateMedia: (m: Media) => Promise<void>;
   saveWork: (w: Work, addBlock: boolean) => Promise<string | null>;
   submit: () => Promise<void>;
@@ -111,6 +118,8 @@ export function EditorProvider({ children, onPublished }: { children: ReactNode;
     canUndo: false,
     canRedo: false,
     reasons: null,
+    uploads: {},
+    previews: {},
   });
   // The space being edited lives in a ref as well as in state, so quick changes in a row build on
   // each other and the undo history is plain arrays, not something rebuilt on every render.
@@ -176,19 +185,23 @@ export function EditorProvider({ children, onPublished }: { children: ReactNode;
       future.current = [];
       const fresh = space.blocks.length === 0 && !space.publishedAt && mode === "edit";
       const reasons = draft && mode === "edit" ? await repo.reviewReasons(personId, actor) : null;
-      setState({
+      const note = await loadNote(personId, space);
+      // Uploads carry on across closing and reopening the editor, so keep their progress.
+      setState((s) => ({
         mode,
         personId,
         data: { person: base.person, space: structuredClone(space), works, media },
         selected: null,
         status: { kind: draft ? "saved" : "idle", message: draft ? "Draft restored" : undefined },
         issues: [],
-        note: await loadNote(personId, space),
+        note,
         guide: fresh ? 0 : null,
         canUndo: false,
         canRedo: false,
         reasons,
-      });
+        uploads: s.uploads,
+        previews: s.previews,
+      }));
     },
     [actor, repo, loadNote],
   );
@@ -410,42 +423,123 @@ export function EditorProvider({ children, onPublished }: { children: ReactNode;
     [change],
   );
 
+  // Upload state lives here, not in the Media row: progress, failures, and a local preview so a new
+  // image shows at once. The blobs are kept so a failed upload can be tried again.
+  const pending = useRef(new Map<string, { media: Media; files: { path: string; blob: Blob }[] }>());
+
+  const runUpload = useCallback(
+    async (id: string) => {
+      const job = pending.current.get(id);
+      if (!job || !cloud) return;
+      const total = job.files.reduce((n, f) => n + f.blob.size, 0) || 1;
+      const done = new Map<string, number>();
+      const progress = (failed?: string) =>
+        setState((s) => ({
+          ...s,
+          uploads: {
+            ...s.uploads,
+            [id]: { progress: [...done.values()].reduce((a, b) => a + b, 0) / total, ...(failed ? { failed } : {}) },
+          },
+        }));
+      progress();
+      try {
+        for (const f of job.files) {
+          await cloud.upload(f.path, f.blob, (loaded) => {
+            done.set(f.path, loaded);
+            progress();
+          });
+        }
+        const ready: Media = { ...job.media, status: "ready" };
+        await repo.saveMedia(ready, actor!);
+        pending.current.delete(id);
+        setState((s) => {
+          const { [id]: _done, ...uploads } = s.uploads;
+          void _done;
+          return s.data ? { ...s, uploads, data: { ...s.data, media: new Map(s.data.media).set(id, ready) } } : s;
+        });
+        void refreshReasons(job.media.ownerId);
+      } catch (err) {
+        if (import.meta.env.DEV) console.error(err);
+        progress(err instanceof UploadError ? err.message : "The upload didn't finish.");
+      }
+    },
+    [actor, refreshReasons, repo],
+  );
+
   const storeImage = useCallback(
     async (file: File): Promise<Media | null> => {
       const ownerId = state.personId!;
       try {
         const p = await processImage(file);
         const id = uid(`m-${ownerId}`);
-        const m: Media = {
+        const base = {
           id,
           ownerId,
-          kind: "image",
-          status: "ready",
-          originalKey: `local/${id}`,
-          renditions: [
-            {
-              label: String(Math.max(p.width, p.height)),
-              url: p.url,
-              width: p.width,
-              height: p.height,
-              mime: p.mime,
-              bytes: p.bytes,
-            },
-          ],
+          kind: "image" as const,
+          blurDataUrl: p.blurDataUrl,
           dominantColors: [p.dominant],
-          confidentiality: "public",
-          bytes: p.bytes,
+          confidentiality: "public" as const,
           createdAt: new Date().toISOString(),
         };
+        if (!cloud) {
+          // No backend: keep one size, in this browser, as before.
+          const r = p.renditions.filter((x) => x.edge <= 1600).at(-1) ?? p.renditions[0];
+          const url = await blobToDataUrl(r.blob);
+          const m: Media = {
+            ...base,
+            status: "ready",
+            originalKey: `local/${id}`,
+            renditions: [
+              { label: String(r.edge), url, width: r.width, height: r.height, mime: r.mime, bytes: r.blob.size },
+            ],
+            bytes: r.blob.size,
+          };
+          await repo.saveMedia(m, actor!);
+          setState((s) => (s.data ? { ...s, data: { ...s.data, media: new Map(s.data.media).set(id, m) } } : s));
+          return m;
+        }
+        // Lovable Cloud: record the row first (the database only accepts files for a row that's
+        // uploading), show the block straight away, and upload behind it.
+        const files = p.renditions.map((r) => ({
+          r,
+          path: mediaPath(ownerId, id, `${r.edge}.${r.mime === "image/webp" ? "webp" : "jpg"}`),
+        }));
+        const m: Media = {
+          ...base,
+          status: "uploading",
+          originalKey: files[files.length - 1].path,
+          renditions: files.map(({ r, path }) => ({
+            label: String(r.edge),
+            url: storedUrl(path),
+            width: r.width,
+            height: r.height,
+            mime: r.mime,
+            bytes: r.blob.size,
+          })),
+          bytes: files.reduce((n, f) => n + f.r.blob.size, 0),
+        };
         await repo.saveMedia(m, actor!);
-        setState((s) => (s.data ? { ...s, data: { ...s.data, media: new Map(s.data.media).set(id, m) } } : s));
+        const show = files.filter((f) => f.r.edge <= 1600).at(-1) ?? files[0];
+        const preview = URL.createObjectURL(show.r.blob);
+        pending.current.set(id, { media: m, files: files.map((f) => ({ path: f.path, blob: f.r.blob })) });
+        setState((s) =>
+          s.data
+            ? {
+                ...s,
+                previews: { ...s.previews, [id]: preview },
+                uploads: { ...s.uploads, [id]: { progress: 0 } },
+                data: { ...s.data, media: new Map(s.data.media).set(id, m) },
+              }
+            : s,
+        );
+        void runUpload(id);
         return m;
       } catch (err) {
         setState((s) => ({ ...s, notice: err instanceof MediaLimitError ? err.message : storageMessage(err) }));
         return null;
       }
     },
-    [actor, repo, state.personId],
+    [actor, repo, runUpload, state.personId],
   );
 
   const addImages = useCallback(
@@ -508,6 +602,9 @@ export function EditorProvider({ children, onPublished }: { children: ReactNode;
 
   const updateMedia = useCallback(
     async (m: Media) => {
+      // Still uploading: the finished row must carry this change too.
+      const job = pending.current.get(m.id);
+      if (job) job.media = { ...m, status: "uploading" };
       setState((s) => (s.data ? { ...s, data: { ...s.data, media: new Map(s.data.media).set(m.id, m) } } : s));
       try {
         await repo.saveMedia(m, actor!);
@@ -656,6 +753,7 @@ export function EditorProvider({ children, onPublished }: { children: ReactNode;
       addImages,
       replaceImage,
       uploadImage: storeImage,
+      retryUpload: (id) => void runUpload(id),
       updateMedia,
       saveWork,
       submit,
@@ -687,6 +785,7 @@ export function EditorProvider({ children, onPublished }: { children: ReactNode;
       addImages,
       replaceImage,
       storeImage,
+      runUpload,
       updateMedia,
       saveWork,
       submit,

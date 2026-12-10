@@ -11,7 +11,7 @@
 import type { SupabaseLike } from "@/lib/repo/supabase";
 
 export type AuthUser = { id: string; email?: string };
-export type AuthSession = { user: AuthUser };
+export type AuthSession = { user: AuthUser; access_token?: string };
 export type AuthError = { message: string; code?: string; status?: number };
 
 export interface AuthLike {
@@ -28,7 +28,19 @@ export interface AuthLike {
   updateUser(attrs: { password: string }): Promise<{ error: AuthError | null }>;
 }
 
-export type Backend = SupabaseLike & { auth: AuthLike };
+export interface StorageLike {
+  from(bucket: string): {
+    createSignedUrls(
+      paths: string[],
+      expiresIn: number,
+    ): Promise<{
+      data: { path: string | null; signedUrl: string | null; error: string | null }[] | null;
+      error: { message: string } | null;
+    }>;
+  };
+}
+
+export type Backend = SupabaseLike & { auth: AuthLike; storage: StorageLike };
 
 const generated = import.meta.glob<{ supabase?: unknown }>("../integrations/supabase/client.ts", { eager: true });
 

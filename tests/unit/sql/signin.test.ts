@@ -73,6 +73,7 @@ function fakeBackend(opts: { signInError?: AuthError; resetError?: AuthError; up
     rpc: (fn, args) => pgliteClient(db, as).rpc(fn, args),
     from: (t) => pgliteClient(db, as).from(t),
     auth,
+    storage: { from: () => ({ createSignedUrls: async () => ({ data: [], error: null }) }) },
   };
   return { backend, calls };
 }

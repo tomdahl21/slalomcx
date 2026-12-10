@@ -4,7 +4,7 @@
  * and security definer functions), and a policy test checks the two agree (ARCHITECTURE.md).
  */
 import { isSelf, isSignedIn, isStaff, type Actor, type ViewerContext } from "@/lib/auth/viewer";
-import type { Confidentiality, Person, Space, SpaceState } from "@/lib/schema";
+import type { Confidentiality, Media, Person, Space, SpaceState } from "@/lib/schema";
 import { checkedVisibility } from "@/lib/review";
 import type { PersonView } from "@/lib/repo/types";
 
@@ -76,4 +76,30 @@ export function canTransition(actor: Actor, ownerId: string, from: SpaceState, t
 
 export function canWriteSpace(actor: Actor, ownerId: string): boolean {
   return actor.personId === ownerId;
+}
+
+/**
+ * Once media is past uploading, its files stay as a curator saw them. Mirrors media_guard in SQL.
+ * Returns why the change isn't allowed, or null. (The SQL also checks paths stay in the owner's folder,
+ * which only applies to stored files.)
+ */
+export function mediaChangeProblem(before: Media | undefined, after: Media): string | null {
+  if (!before || before.status === "uploading") return null;
+  if (after.status === "uploading") return "A finished upload can't start again. Add the file as new media.";
+  const files = (m: Media) =>
+    JSON.stringify([
+      m.ownerId,
+      m.kind,
+      m.originalKey,
+      m.renditions,
+      m.poster,
+      m.scrubUrl,
+      m.frames,
+      m.durationSec,
+      m.blurDataUrl,
+      m.bytes,
+    ]);
+  return files(before) === files(after)
+    ? null
+    : "The files of finished media can't change. Add the new file as new media.";
 }

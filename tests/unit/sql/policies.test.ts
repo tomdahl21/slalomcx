@@ -377,12 +377,92 @@ describe("storage", () => {
   const put = (who: Who, name: string) =>
     q(db, who, "insert into storage.objects (bucket_id, name) values ('media', $1)", [name]);
 
-  it("you upload into your own folder only", async () => {
+  const uploading = (who: Who, owner: string, id: string, status = "uploading") =>
+    q(
+      db,
+      who,
+      `insert into public.media (id, owner_id, kind, status, original_key, renditions, confidentiality)
+       values ($1, $2, 'image', $3, $4, $5, 'public')`,
+      [
+        id,
+        owner,
+        status,
+        `${owner}/${id}/960.webp`,
+        JSON.stringify([
+          {
+            label: "960",
+            url: `storage://media/${owner}/${id}/960.webp`,
+            width: 960,
+            height: 640,
+            mime: "image/webp",
+            bytes: 1,
+          },
+        ]),
+      ],
+    );
+
+  it("you upload into your own folder only, and only for media that's still uploading", async () => {
     await inTx(db, async () => {
-      await put(jo, "p02/m-p02-new/original.jpg");
-      await denied(put(jo, "p04/m-p04-new/original.jpg"));
-      await denied(put(anon, "p02/m-p02-x/original.jpg"));
-      await denied(put("nobody", "p02/m-p02-x/original.jpg"));
+      await uploading(jo, "p02", "m-p02-new");
+      await put(jo, "p02/m-p02-new/960.webp");
+      await denied(put(jo, "p02/m-p02-none/960.webp"));
+      await denied(put(jo, "p04/m-p04-new/960.webp"));
+      await denied(put(anon, "p02/m-p02-new/960.webp"));
+      await denied(put("nobody", "p02/m-p02-new/960.webp"));
+      await q(db, jo, "update public.media set status = 'ready' where id = 'm-p02-new'");
+      await denied(put(jo, "p02/m-p02-new/2400.webp"));
+      // Captions can be added to finished media.
+      await put(jo, "p02/m-p02-new/captions-en.vtt");
+    });
+  });
+
+  it("a file can't be overwritten once it's there", async () => {
+    await inTx(db, async () => {
+      await uploading(jo, "p02", "m-p02-new");
+      await put(jo, "p02/m-p02-new/960.webp");
+      const updated = await q(
+        db,
+        jo,
+        "update storage.objects set name = 'p02/m-p02-new/960.webp' where name = 'p02/m-p02-new/960.webp' returning name",
+      );
+      expect(updated).toEqual([]);
+    });
+  });
+
+  it("a media row points only into its own folder", async () => {
+    await inTx(db, async () => {
+      await denied(uploading(jo, "p04", "m-p04-new"));
+      const outside = JSON.stringify([{ label: "1", url: "https://example.com/x.jpg", mime: "image/jpeg", bytes: 1 }]);
+      await denied(
+        q(
+          db,
+          jo,
+          `insert into public.media (id, owner_id, kind, status, original_key, renditions, confidentiality)
+           values ('m-p02-x', 'p02', 'image', 'uploading', 'p02/m-p02-x/a.webp', $1, 'public')`,
+          [outside],
+        ),
+      );
+      await denied(
+        q(
+          db,
+          jo,
+          `insert into public.media (id, owner_id, kind, status, original_key, confidentiality)
+           values ('m-p02-y', 'p02', 'image', 'uploading', 'p04/m-p04-y/a.webp', 'public')`,
+        ),
+      );
+    });
+  });
+
+  it("finished media keeps its files: alt text can change, the image can't", async () => {
+    await inTx(db, async () => {
+      await uploading(jo, "p02", "m-p02-new");
+      await q(db, jo, "update public.media set status = 'ready' where id = 'm-p02-new'");
+      await q(db, jo, "update public.media set alt = 'A desk', focal = '{\"x\":0.2,\"y\":0.5}' where id = 'm-p02-new'");
+      await denied(
+        q(db, jo, "update public.media set original_key = 'p02/m-p02-new/other.webp' where id = 'm-p02-new'"),
+      );
+      await denied(q(db, jo, "update public.media set renditions = '[]' where id = 'm-p02-new'"));
+      await denied(q(db, jo, "update public.media set status = 'uploading' where id = 'm-p02-new'"));
     });
   });
 
