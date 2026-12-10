@@ -83,7 +83,7 @@ Two modes. Stack mode orders blocks in a column or two-column layout and is the 
 ### Guardrails
 
 - Contrast is checked on every text and background pairing, and failing combinations can't be saved
-- Max 12 blocks per panel. Media limits are in MEDIA.md
+- Max 40 blocks per panel (decided December 2026, matching the schema). A free layout fits about a dozen, so larger panels use the stacked layout. Media limits are in MEDIA.md
 - No custom scripts or HTML, embeds only from an allowlist
 - Images and video are re-encoded, resized and stripped of metadata on upload
 - Video with speech needs captions or a transcript before publishing
