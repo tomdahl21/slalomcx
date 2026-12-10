@@ -55,6 +55,17 @@ Not yet: video upload, cropping, touch dragging (touch uses the buttons, so it n
 - Without a backend (dev personas, demo) images stay in the browser as before.
 - Checked in a throwaway build with a fake client, at 1440 and 390: failure, retry, progress, finish. Not yet against real Lovable storage. On a phone the side panel covers the bottom of the image, so the failure shows in the panel rather than on the image.
 
+## Inviting people (December 2026)
+
+Tom asked for an invite page so real accounts don't need SQL for each person.
+
+- `/invite`, for curators and admins, linked from the bar at the bottom of the Floor. Name, email, job title, office, start year and what they do. It creates the person and invite, then emails a one-time sign-in link. The list below shows who has joined, with Send again and Cancel for the rest.
+- The app can't use Supabase's admin invite, which needs the service key. It uses a one-time sign-in link instead. That needs sign-ups on, so a Before User Created hook (migration `20261210000700_invite_people.sql`) refuses accounts for addresses with no open invite. The hook has to be switched on in the dashboard (SETUP.md, step 2).
+- Without a backend the page saves invites in the browser and sends no email.
+- Tested on PGlite: staff only, slugs made unique, repeats and unknown capabilities refused, cancel, the hook's answers, and the path from invite to member. Both repositories run the same behaviour test. Browser tests cover the form, the list, cancel and axe at 1440 and 390.
+- Not yet checked against real Supabase. To check: that the hook runs for one-time links, how the emails look, and that the link lands on `/welcome` asking for a password.
+- On a phone there's no link to the page, because the bar at the bottom is hidden on small screens. Type `/invite`.
+
 ## Sign-in (December 2026)
 
 - `/sign-in` (email and password, reset link) and `/welcome` (choose a password after an invite or reset link). A "Sign in" button in the frame for visitors, and "Signed in as … · Sign out" at the bottom for members.

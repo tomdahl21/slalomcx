@@ -77,7 +77,7 @@ The feel of the site is the product, so settle it before building the Floor arou
 - Draft autosave, preview as visitor, submit for review
 - First-time path (starter, two prompts, one work item, preview)
 - Supabase repository: tables, row-level security, roles and invites tables, state-transition SQL functions, storage buckets, test persona accounts. The JSON repository stays for tests and the Lab
-- Email sign-in with confirmation, sign-up disabled, invites sent from Supabase, first-login claim of an invite
+- Email sign-in with confirmation, invites sent from the app (`/invite`) with sign-ups limited to invited addresses by an Auth hook, first-login claim of an invite
 - Media pipeline from MEDIA.md as decided there: drop to upload, client-side image resizing, browser-side poster and contact sheet frames, and the chosen path for scrub renditions and transcoding
 - Authoring UI: focal point, alt text, trim, poster pick, captions, treatment picker with live preview, Lens second-asset flow
 - Decide the video processing path (browser-side or an external service), see MEDIA.md
@@ -132,7 +132,6 @@ The feel of the site is the product, so settle it before building the Floor arou
 
 **Build**
 - Alumni: invite by personal email, a current-to-alumni status change that keeps the panel, and the secure email change step for people whose work address is going away
-- Decide whether to open sign-up with an in-app invite list (option B in ARCHITECTURE.md)
 - Public versus internal visibility switch per panel
 - Curator tools: nudge emails, stale panel report, bulk theme tagging
 - Analytics (privacy-respecting) and the metrics in the PRD

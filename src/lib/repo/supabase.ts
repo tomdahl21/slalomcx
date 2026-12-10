@@ -17,6 +17,7 @@ import {
   type Repository,
 } from "./types";
 import type { ReviewReason } from "@/lib/review";
+import { InviteInput, slugify, type Invite } from "@/lib/invites";
 import { mediaToRow, rowToMedia, rowToWork, workToRow, type MediaRow, type WorkRow } from "./rows";
 
 export type DbError = { code?: string; message: string; details?: string | null };
@@ -128,6 +129,24 @@ export function createSupabaseRepository(db: SupabaseLike): Repository {
     async listAnswerThemes() {
       const rows = await unwrap(db.from("answer_themes").select("id, name").order("id"));
       return rows.map((r) => AnswerTheme.parse(r));
+    },
+    async invitePerson(input) {
+      const i = InviteInput.parse(input);
+      return rpc<Invite>("invite_person", {
+        _email: i.email,
+        _name: i.displayName,
+        _title: i.role,
+        _office: i.office,
+        _start_year: i.startYear,
+        _capabilities: i.capabilities,
+        _slug: slugify(i.displayName) || null,
+      });
+    },
+    async listInvites() {
+      return (await rpc<Invite[]>("list_invites")) ?? [];
+    },
+    async cancelInvite(id) {
+      await rpc("cancel_invite", { _id: id });
     },
     async listAudit(subjectId) {
       let query = db.from("audit_events").select("*");

@@ -2,6 +2,7 @@
 -- roles, auth.users and auth.uid(), and the storage tables. Never applied to a real project.
 create role anon nologin;
 create role authenticated nologin;
+create role supabase_auth_admin nologin;
 grant usage on schema public to anon, authenticated;
 
 create schema auth;

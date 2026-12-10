@@ -27,6 +27,11 @@ export interface AuthLike {
   }): Promise<{ data: { session: AuthSession | null }; error: AuthError | null }>;
   signOut(): Promise<{ error: AuthError | null }>;
   resetPasswordForEmail(email: string, opts?: { redirectTo?: string }): Promise<{ error: AuthError | null }>;
+  /** Emails a one-time sign-in link. How invites are sent: there's no service key for Auth's admin invite. */
+  signInWithOtp(c: {
+    email: string;
+    options?: { shouldCreateUser?: boolean; emailRedirectTo?: string };
+  }): Promise<{ error: AuthError | null }>;
   updateUser(attrs: { password: string }): Promise<{ error: AuthError | null }>;
 }
 
@@ -66,13 +71,17 @@ export const backend: Backend | null =
 
 /**
  * Where an emailed link landed us, captured by the inline script in index.html before the client
- * reads and clears the URL. "invite" and "recovery" both mean: choose a password next.
+ * reads and clears the URL. Both answers mean: choose a password next.
+ *
+ * Invites from the app are one-time sign-in links. Supabase marks them "signup" for a new account and
+ * "magiclink" for one that exists (an invite sent again), so both count as "invite".
  */
 export function takeAuthLanding(): "invite" | "recovery" | null {
   try {
     const v = sessionStorage.getItem("slalomcx.authLanding");
     sessionStorage.removeItem("slalomcx.authLanding");
-    return v === "invite" || v === "recovery" ? v : null;
+    if (v === "invite" || v === "signup" || v === "magiclink") return "invite";
+    return v === "recovery" ? v : null;
   } catch {
     return null;
   }

@@ -14,12 +14,14 @@ import {
   canSeeChecked,
   canSeeSpace,
   canTransition,
+  canInvite,
   canWriteSpace,
   mediaChangeProblem,
   viewPerson,
 } from "@/lib/permissions";
 import type { ViewerContext } from "@/lib/auth/viewer";
 import { emptyBaseline, recordChecked, reviewReasons, type Baseline } from "@/lib/review";
+import { InviteInput, slugify, uniqueSlug, type Invite } from "@/lib/invites";
 import { NotFoundError, PermissionError, PublishBlockedError, type PeopleFilter, type Repository } from "./types";
 import { isStaff, isSelf } from "@/lib/auth/viewer";
 
@@ -44,6 +46,8 @@ export type Overlay = {
   media: unknown[];
   audit: unknown[];
   people?: unknown[];
+  /** Invites made in this browser, and the people they created (in `people`). */
+  invites?: unknown[];
   /** What a curator has checked since the seed: [id, confidentiality] pairs. */
   reviewed?: { works: unknown[]; media: unknown[] };
 };
@@ -79,6 +83,7 @@ export function createJsonRepository(seed: SeedData, opts: RepoOptions | (() => 
   for (const m of media) baseline.media.set(m.id, m.confidentiality);
   const reviewedSince: Baseline = emptyBaseline();
   const drafts = new Map<string, Space>();
+  const invites: Invite[] = [];
   const touched = {
     live: new Set<string>(),
     works: new Set<string>(),
@@ -121,12 +126,28 @@ export function createJsonRepository(seed: SeedData, opts: RepoOptions | (() => 
       const sp = ok<Space>(Space, x);
       if (sp) drafts.set(sp.personId, sp);
     }
+    for (const x of overlay.invites ?? []) {
+      const v = x as Partial<Invite> | null;
+      if (v && typeof v.id === "string" && typeof v.email === "string" && typeof v.personId === "string") {
+        invites.push({
+          id: v.id,
+          email: v.email,
+          personId: v.personId,
+          displayName: String(v.displayName ?? ""),
+          slug: String(v.slug ?? ""),
+          createdAt: String(v.createdAt ?? ""),
+        });
+      }
+    }
     for (const x of overlay.people ?? []) {
       const p = ok<Person>(Person, x);
       const i = p ? people.findIndex((y) => y.id === p.id) : -1;
-      // Only people who exist in the seed can be changed: the overlay can't invent anyone.
+      // Only seed people, or people an invite here created, can come from the overlay: it can't invent anyone.
       if (p && i >= 0) {
         people[i] = p;
+        touched.people.add(p.id);
+      } else if (p && invites.some((v) => v.personId === p.id) && !people.some((y) => y.slug === p.slug)) {
+        people.push(p);
         touched.people.add(p.id);
       }
     }
@@ -153,6 +174,7 @@ export function createJsonRepository(seed: SeedData, opts: RepoOptions | (() => 
       media: media.filter((m) => touched.media.has(m.id)),
       audit,
       people: people.filter((p) => touched.people.has(p.id)),
+      invites,
       reviewed: { works: [...reviewedSince.works], media: [...reviewedSince.media] },
     });
 
@@ -425,6 +447,59 @@ export function createJsonRepository(seed: SeedData, opts: RepoOptions | (() => 
 
     async listAudit(subjectId) {
       return structuredClone(subjectId ? audit.filter((a) => a.subjectId === subjectId) : audit);
+    },
+
+    async invitePerson(input, actor) {
+      if (!canInvite(actor)) throw new PermissionError("Only a curator can invite people.");
+      const i = InviteInput.parse(input);
+      if (invites.some((v) => v.email === i.email)) throw new Error("That address already has an invite waiting.");
+      const id = `p-${crypto.randomUUID().replace(/-/g, "").slice(0, 10)}`;
+      const slug = uniqueSlug(slugify(i.displayName) || id, (x) => people.some((p) => p.slug === x));
+      const person = Person.parse({
+        id,
+        slug,
+        status: "current",
+        displayName: i.displayName,
+        role: i.role,
+        office: i.office,
+        startYear: i.startYear,
+        capabilities: [...new Set(i.capabilities)].sort(),
+        visibility: { photo: true, office: true, years: true },
+      });
+      people.push(person);
+      touched.people.add(id);
+      const invite: Invite = {
+        id: crypto.randomUUID(),
+        email: i.email,
+        personId: id,
+        displayName: person.displayName,
+        slug,
+        createdAt: now().toISOString(),
+      };
+      invites.unshift(invite);
+      log(actor.personId, id, "invite:created");
+      changed();
+      return { ...invite };
+    },
+
+    async listInvites(actor) {
+      return canInvite(actor) ? structuredClone(invites) : [];
+    },
+
+    async cancelInvite(id, actor) {
+      if (!canInvite(actor)) throw new PermissionError("Only a curator can cancel an invite.");
+      const at = invites.findIndex((v) => v.id === id);
+      if (at < 0) throw new NotFoundError("That invite doesn't exist.");
+      const [gone] = invites.splice(at, 1);
+      // Nobody can sign in as an invited person here, so the person always goes with the invite.
+      const p = people.findIndex((x) => x.id === gone.personId);
+      if (p >= 0 && touched.people.has(gone.personId) && !spaces.has(gone.personId)) {
+        people.splice(p, 1);
+        touched.people.delete(gone.personId);
+        drafts.delete(gone.personId);
+      }
+      log(actor.personId, gone.personId, "invite:cancelled");
+      changed();
     },
   };
 }

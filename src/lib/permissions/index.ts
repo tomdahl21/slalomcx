@@ -74,6 +74,11 @@ export function canTransition(actor: Actor, ownerId: string, from: SpaceState, t
   return canSetState(actor, ownerId, to);
 }
 
+/** Who may invite people, see invites and cancel them. Mirrors is_staff() in invite_person. */
+export function canInvite(v: ViewerContext): boolean {
+  return isStaff(v);
+}
+
 export function canWriteSpace(actor: Actor, ownerId: string): boolean {
   return actor.personId === ownerId;
 }

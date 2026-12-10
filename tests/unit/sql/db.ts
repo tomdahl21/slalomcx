@@ -99,3 +99,26 @@ export async function q<T = Record<string, unknown>>(db: PGlite, who: Who, query
     throw err;
   }
 }
+
+/** Like `q`, but as any role and user id: for accounts made during a test, and for Auth's own role. */
+export async function qRaw<T = Record<string, unknown>>(
+  db: PGlite,
+  role: "anon" | "authenticated" | "supabase_auth_admin",
+  sub: string | null,
+  query: string,
+  params: unknown[] = [],
+) {
+  await db.exec("savepoint step");
+  try {
+    await db.query(`select set_config('request.jwt.claims', $1, true)`, [sub ? JSON.stringify({ sub }) : ""]);
+    await db.exec(`set local role ${role}`);
+    const res = await db.query<T>(query, params);
+    await db.exec("reset role");
+    await db.exec("release savepoint step");
+    return res.rows;
+  } catch (err) {
+    await db.exec("rollback to savepoint step");
+    await db.exec("reset role");
+    throw err;
+  }
+}

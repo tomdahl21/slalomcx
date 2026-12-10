@@ -33,6 +33,11 @@ export type AuthController = {
   signOut(): Promise<void>;
   requestReset(email: string, redirectTo: string): Promise<string | null>;
   setPassword(password: string): Promise<string | null>;
+  /**
+   * Emails an invite: a one-time sign-in link to `redirectTo`, where they choose a password. Call it
+   * after the repository has created the invite, or Auth's hook refuses the address.
+   */
+  sendInvite(email: string, redirectTo: string): Promise<string | null>;
 };
 
 export const MIN_PASSWORD = 10;
@@ -74,6 +79,11 @@ export function authMessage(e: AuthError): string {
   if (code === "over_request_rate_limit" || code === "over_email_send_rate_limit" || e.status === 429) {
     return "Too many tries. Wait a minute and try again.";
   }
+  if (code === "signup_disabled" || /signups not allowed/i.test(e.message)) {
+    return "Sign-ups are switched off in Supabase, so the invite email can't be sent. See docs/SETUP.md, step 2.";
+  }
+  if (e.status === 403 || /invite/i.test(e.message))
+    return "Supabase refused the address. Check its invite is still waiting.";
   if (code === "weak_password") return `Use a longer password, at least ${MIN_PASSWORD} characters.`;
   if (code === "same_password") return "That's your current password. Choose a new one.";
   return "That didn't work. Try again in a moment.";
@@ -133,6 +143,13 @@ export function createAuthController(db: Backend, landing: "invite" | "recovery"
       // Rate limits are worth saying. Anything else gets the same answer, so nobody can probe for accounts.
       if (error && (error.status === 429 || /rate_limit/.test(error.code ?? ""))) return authMessage(error);
       return null;
+    },
+    async sendInvite(email, redirectTo) {
+      const { error } = await db.auth.signInWithOtp({
+        email: email.trim().toLowerCase(),
+        options: { shouldCreateUser: true, emailRedirectTo: redirectTo },
+      });
+      return error ? authMessage(error) : null;
     },
     async setPassword(pw) {
       if (pw.length < MIN_PASSWORD) return `Use at least ${MIN_PASSWORD} characters.`;

@@ -2,6 +2,7 @@ import type { Actor, ViewerContext } from "@/lib/auth/viewer";
 import type { AnswerTheme, AuditEvent, Media, Person, PublishIssue, Space, SpaceState, Work } from "@/lib/schema";
 import type { CapabilityId } from "@/content/capabilities";
 import type { ReviewReason } from "@/lib/review";
+import type { Invite, InviteInput } from "@/lib/invites";
 
 export type PeopleFilter = {
   capability?: CapabilityId;
@@ -61,6 +62,15 @@ export interface Repository {
   getMedia(ids: string[], opts: ViewerOpts): Promise<Media[]>;
   listAnswerThemes(): Promise<AnswerTheme[]>;
   listAudit(subjectId?: string): Promise<AuditEvent[]>;
+  /**
+   * Staff only. Creates the person and their invite together. Emailing the link is separate
+   * (AuthController.sendInvite), because the JSON repository has no email.
+   */
+  invitePerson(input: InviteInput, actor: Actor): Promise<Invite>;
+  /** Every invite, newest first. Staff only. */
+  listInvites(actor: Actor): Promise<Invite[]>;
+  /** Takes back an unused invite, and the person it created if nobody has signed in as them. Staff only. */
+  cancelInvite(id: string, actor: Actor): Promise<void>;
 }
 
 export class PermissionError extends Error {

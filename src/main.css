@@ -1613,6 +1613,52 @@ html[data-editing] .persona {
   color: var(--ed-muted);
 }
 
+/* Invite page: the sign-in card, wider, with the form in two columns where there's room. */
+.auth-card.is-wide {
+  width: min(100%, 720px);
+}
+.auth-page:has(.is-wide) {
+  place-items: start center;
+  padding-block: 48px 72px;
+}
+.invite-grid {
+  display: grid;
+  gap: 14px;
+}
+.invite-caps {
+  display: grid;
+  gap: 8px;
+}
+@media (min-width: 640px) {
+  .invite-grid,
+  .invite-caps {
+    grid-template-columns: 1fr 1fr;
+    column-gap: 20px;
+  }
+}
+.invite-list {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--ed-line);
+}
+.invite-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--ed-line);
+}
+.invite-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+}
+.invite-note {
+  flex-basis: 100%;
+}
+
 /* Media while it uploads: the image at once, a thin bar along the bottom, never a spinner over the work. */
 .media-blur {
   filter: blur(12px);

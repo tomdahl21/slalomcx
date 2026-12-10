@@ -12,7 +12,7 @@ async function homeFor(viewer: ViewerContext): Promise<string> {
   return me ? `/people/${me.slug}` : "/";
 }
 
-function Shell({ title, children }: { title: string; children: ReactNode }) {
+export function Shell({ title, children, wide }: { title: string; children: ReactNode; wide?: boolean }) {
   const h = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     document.title = `${title} · Open Studio`;
@@ -20,7 +20,7 @@ function Shell({ title, children }: { title: string; children: ReactNode }) {
   }, [title]);
   return (
     <main className="auth-page">
-      <div className="auth-card">
+      <div className={wide ? "auth-card is-wide" : "auth-card"}>
         <Link to="/" className="auth-logo" aria-label="Open Studio, back to everyone">
           <SlalomLogo height={16} title="Slalom" />
         </Link>
@@ -33,13 +33,15 @@ function Shell({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-function Field(props: {
+export function Field(props: {
   label: string;
   type: string;
   value: string;
   onChange: (v: string) => void;
   autoComplete: string;
   hint?: string;
+  list?: string;
+  inputMode?: "numeric";
 }) {
   const id = useId();
   const [shown, setShown] = useState(false);
@@ -54,6 +56,8 @@ function Field(props: {
           value={props.value}
           onChange={(e) => props.onChange(e.target.value)}
           autoComplete={props.autoComplete}
+          list={props.list}
+          inputMode={props.inputMode}
           required
           aria-describedby={props.hint ? `${id}-hint` : undefined}
         />
@@ -72,7 +76,7 @@ function Field(props: {
   );
 }
 
-function Problem({ text }: { text: string | null }) {
+export function Problem({ text }: { text: string | null }) {
   return text ? (
     <p className="drawer-error" role="alert">
       {text}

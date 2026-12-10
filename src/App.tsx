@@ -4,6 +4,7 @@ import { MotionProvider } from "@/lib/motion";
 import { AccountBar } from "@/components/frame/PersonaSwitcher";
 import { PasswordGate, SignInPage, WelcomePage } from "@/pages/Account";
 import FloorPage from "@/pages/FloorPage";
+import InvitePage from "@/pages/Invite";
 import NotFound from "@/pages/NotFound";
 
 export default function App() {
@@ -16,6 +17,7 @@ export default function App() {
             <Route path="/people/:slug" element={<FloorPage />} />
             <Route path="/sign-in" element={<SignInPage />} />
             <Route path="/welcome" element={<WelcomePage />} />
+            <Route path="/invite" element={<InvitePage />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
           <PasswordGate />

@@ -358,7 +358,7 @@ describe("the new joiner and their own details", () => {
     expect(jo?.startYear).toBeUndefined();
   });
 
-  it("an overlay can change people but never add them", () => {
+  it("an overlay can change people but never add them without an invite", () => {
     const r = createJsonRepository(
       structuredClone({
         people: seed.people,
@@ -379,5 +379,35 @@ describe("the new joiner and their own details", () => {
       },
     );
     return expect(r.listPeople({ asViewer: curator }).then((ps) => ps.length)).resolves.toBe(25);
+  });
+
+  it("invites made in this browser survive a reload, with the people they created", async () => {
+    const data = () =>
+      structuredClone({
+        people: seed.people,
+        spaces: seed.spaces,
+        works: seed.works,
+        media: seed.media,
+        answerThemes: seed.answerThemes,
+      });
+    let saved: unknown;
+    const staff = { kind: "curator", personId: "p19" } as const;
+    const r1 = createJsonRepository(data(), { onChange: (o) => (saved = JSON.parse(JSON.stringify(o))) });
+    const inv = await r1.invitePerson(
+      {
+        email: "ada@example.com",
+        displayName: "Ada Lindqvist",
+        role: "Consultant",
+        office: "Denver",
+        startYear: 2024,
+        capabilities: ["brand"],
+      },
+      staff,
+    );
+    const r2 = createJsonRepository(data(), { overlay: saved as never });
+    expect(await r2.listInvites(staff)).toEqual([inv]);
+    expect(await r2.getPersonBySlug("ada-lindqvist", { asViewer: curator })).toMatchObject({ office: "Denver" });
+    await r2.cancelInvite(inv.id, staff);
+    expect(await r2.getPersonBySlug("ada-lindqvist", { asViewer: curator })).toBeNull();
   });
 });

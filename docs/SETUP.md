@@ -17,7 +17,16 @@ The site is a static build hosted on Vercel. The backend is Supabase: Postgres, 
 Under Authentication:
 
 - Sign In / Providers: Email on. Confirm email on.
-- Allow new users to sign up: **off**. People only get accounts by invitation (option A in ARCHITECTURE.md).
+- Allow new users to sign up: **on**. The app sends invites as one-time sign-in links, which only work with sign-ups on. A database hook keeps it invitation only (next item).
+- Hooks: add a **Before User Created** hook, type Postgres, function `public.hook_before_user_created`. Do this after step 3, when the function exists. Supabase then refuses to create an account for any address without an open invite. Without the hook, anyone could make an account. It still wouldn't grant anything, because rights only come from a claimed invite.
+- Email Templates. **Confirm signup** goes to someone invited for the first time. **Magic Link** goes out when a curator uses Send again. Suggested wording for both:
+  - Subject: `You're invited to Open Studio`
+  - Body:
+    ```html
+    <p>A curator in Slalom's customer experience practice has invited you to make a panel on Open Studio.</p>
+    <p><a href="{{ .ConfirmationURL }}">Sign in and choose a password</a></p>
+    <p>The link works once, for an hour. If it has expired, ask the person who invited you to send it again.</p>
+    ```
 - Minimum password length 10, to match the app.
 - URL Configuration: Site URL is the Vercel address once you have it (step 5). Add `<site>/welcome`, `https://*-<your-team>.vercel.app/welcome` for preview builds, and `http://localhost:4317/welcome` to Redirect URLs. Invite and password reset links land there, and the app asks for a password.
 - Emails: set up custom SMTP. Supabase's built-in sender is limited to a handful of emails an hour and is meant for testing only. Use a sender on a Slalom-approved domain so invitations don't look like phishing.
@@ -43,8 +52,15 @@ Dev project only. Never production.
    ```sql
    insert into public.admin_bootstrap (email) values ('your.address@example.com');
    ```
-3. In Authentication, Users, invite yourself. Open the link, choose a password, and the app makes you admin through `bootstrap_admin()`. Delete the `admin_bootstrap` row afterwards.
-4. You also need a person record and an invite for yourself, so that you have a panel. Real colleagues never go in the repo, so add a real record in the SQL editor, not in a file. Claude Code can write the statement for you to run.
+3. Give yourself a person record and an invite, so you have a panel. The app only treats you as an admin once you're linked to a person. Fill in your own details here, in the SQL editor, never in a file in the repo:
+   ```sql
+   insert into public.people (id, slug, status, display_name, role, office, start_year, capabilities)
+   values ('p-owner', 'your-name', 'current', 'Your Name', 'Your title', 'Your office', 2015, '{cx-strategy}');
+   insert into public.invites (email, person_id) values ('your.address@example.com', 'p-owner');
+   ```
+4. In Authentication, Users, invite yourself. Open the link and choose a password. The app links you to your person and makes you admin through `bootstrap_admin()`. Delete the `admin_bootstrap` row afterwards.
+
+From here on, invite everyone else from the app (step 8).
 
 ## 5. Create the Vercel project
 
@@ -74,3 +90,20 @@ Then send Claude Code the Vercel address. It runs a smoke test as each persona: 
 - Keep the media bucket private. Media is served through signed links that expire after an hour.
 - `slalomcx.com` as a custom domain in Vercel, once someone with DNS access is available.
 - The repo moved into the Slalom GitHub organisation, which needs an org admin.
+
+## 8. Inviting people
+
+Signed in as a curator or admin, use **Invite people** at the bottom of the Floor, or go to `/invite`. On a phone, type the address: the bar at the bottom is hidden on small screens.
+
+1. Enter their name, email, job title, office, start year and what they do. Send invite creates their person record and invite, then emails them a sign-in link.
+2. They open the link, choose a password, and land on their own blank panel. Nobody else sees it until a curator publishes their first version.
+3. The list shows who has joined. For anyone who hasn't, Send again emails a new link, and Cancel takes the invite back. If nobody has signed in as that person, Cancel removes the person record too.
+
+Supabase's built-in sender only sends a few emails an hour. Set up custom SMTP (step 2) before you invite more than a few people. If an email doesn't send, the invite is still saved and the page says why. Use Send again once the limit resets.
+
+To make someone a curator once they've signed in, run this in the SQL editor with their address:
+
+```sql
+insert into public.user_roles (user_id, role)
+select claimed_by, 'curator' from public.invites where email = 'their.address@example.com' and claimed_by is not null;
+```

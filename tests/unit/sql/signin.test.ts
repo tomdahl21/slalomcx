@@ -25,7 +25,9 @@ const accounts: Account[] = [
 ];
 
 /** Signs in by email and password, then talks to the database as that account. */
-function fakeBackend(opts: { signInError?: AuthError; resetError?: AuthError; updateError?: AuthError } = {}) {
+function fakeBackend(
+  opts: { signInError?: AuthError; resetError?: AuthError; updateError?: AuthError; otpError?: AuthError } = {},
+) {
   let session: AuthSession | null = null;
   let as: Who = { kind: "anonymous" };
   const listeners = new Set<(event: string, s: AuthSession | null) => void>();
@@ -62,6 +64,10 @@ function fakeBackend(opts: { signInError?: AuthError; resetError?: AuthError; up
     async resetPasswordForEmail(email) {
       calls.push(`reset:${email}`);
       return { error: opts.resetError ?? null };
+    },
+    async signInWithOtp({ email, options }) {
+      calls.push(`otp:${email}:${options?.shouldCreateUser}:${options?.emailRedirectTo}`);
+      return { error: opts.otpError ?? null };
     },
     async updateUser() {
       calls.push("update");
@@ -155,5 +161,26 @@ describe("passwords", () => {
     );
     expect(authMessage({ message: "x", code: "weak_password" })).toBe("Use a longer password, at least 10 characters.");
     expect(authMessage({ message: "Something odd" })).toBe("That didn't work. Try again in a moment.");
+  });
+});
+
+describe("sending an invite", () => {
+  it("asks Auth for a one-time link that can create the account and lands on /welcome", async () => {
+    const { backend, calls } = fakeBackend();
+    const c = createAuthController(backend);
+    expect(await c.sendInvite(" Ada@Example.com ", "https://site.test/welcome")).toBeNull();
+    expect(calls).toEqual(["otp:ada@example.com:true:https://site.test/welcome"]);
+  });
+
+  it("says plainly when sign-ups are off, the address is refused, or there were too many emails", async () => {
+    const cases: [AuthError, RegExp][] = [
+      [{ message: "Signups not allowed for otp", code: "signup_disabled", status: 422 }, /Sign-ups are switched off/],
+      [{ message: "This address doesn't have an invite.", status: 403 }, /refused the address/],
+      [{ message: "email rate limit exceeded", code: "over_email_send_rate_limit", status: 429 }, /Too many tries/],
+    ];
+    for (const [otpError, says] of cases) {
+      const c = createAuthController(fakeBackend({ otpError }).backend);
+      expect(await c.sendInvite("ada@example.com", "https://site.test/welcome")).toMatch(says);
+    }
   });
 });

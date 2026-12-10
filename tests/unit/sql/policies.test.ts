@@ -5,7 +5,8 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import type { PGlite } from "@electric-sql/pglite";
 import { blankSpace } from "@/lib/schema/space";
-import { freshDb, inTx, NOBODY, q, type Who } from "./db";
+import { CAPABILITY_IDS } from "@/content/capabilities";
+import { freshDb, inTx, NOBODY, q, qRaw, type Who } from "./db";
 
 let db: PGlite;
 beforeAll(async () => {
@@ -317,6 +318,119 @@ describe("profile", () => {
       const [own] = await q<{ p: Record<string, unknown> }>(db, jo, "select public.get_person_by_slug('jo-park') as p");
       expect(own.p.office).toBeDefined();
     });
+  });
+});
+
+describe("inviting people from the app", () => {
+  const invite = (who: Who, email: string, name = "Ada Lindqvist", caps = "{research,brand}") =>
+    q<{ i: { id: string; personId: string; slug: string; email: string } }>(
+      db,
+      who,
+      "select public.invite_person($1, $2, 'Senior consultant', 'Chicago', 2022, $3::text[]) as i",
+      [email, name, caps],
+    ).then((r) => r[0].i);
+  const hook = (email: string) =>
+    qRaw<{ r: Record<string, unknown> }>(
+      db,
+      "supabase_auth_admin",
+      null,
+      "select public.hook_before_user_created($1::jsonb) as r",
+      [JSON.stringify({ metadata: { name: "before-user-created" }, user: { email } })],
+    ).then((r) => r[0].r);
+
+  it("keeps the capability list the same as the app's", async () => {
+    expect((await db.query<{ c: string[] }>("select public.capability_ids() as c")).rows[0].c).toEqual([
+      ...CAPABILITY_IDS,
+    ]);
+  });
+
+  it("creates the person and their invite together, hidden from visitors until they publish", async () => {
+    await inTx(db, async () => {
+      const i = await invite(gus, "  Ada.L@Example.com ");
+      expect(i).toMatchObject({ email: "ada.l@example.com", slug: "ada-lindqvist" });
+      expect(i.personId).toMatch(/^p-[0-9a-f]{10}$/);
+      const list = await q<{ v: { email: string; claimedAt?: string } }>(db, gus, "select public.list_invites() as v");
+      expect(list[0].v).toMatchObject({ email: "ada.l@example.com", personId: i.personId });
+      expect(list[0].v.claimedAt).toBeUndefined();
+      expect(await q(db, anon, "select public.get_person_by_slug('ada-lindqvist') as p")).toEqual([{ p: null }]);
+      expect((await q(db, gus, "select public.get_person_by_slug('ada-lindqvist') as p"))[0].p).toMatchObject({
+        displayName: "Ada Lindqvist",
+        capabilities: ["brand", "research"],
+      });
+    });
+  });
+
+  it("makes slugs unique and refuses repeats, bad addresses and unknown capabilities", async () => {
+    await inTx(db, async () => {
+      await invite(gus, "a@example.com");
+      expect((await invite(gus, "b@example.com")).slug).toBe("ada-lindqvist-2");
+      await denied(invite(gus, "a@example.com"), "22023");
+      await denied(invite(gus, "not-an-address"), "22023");
+      await denied(invite(gus, "c@example.com", "Ada", "{research,juggling}"), "22023");
+      // Jo already has a panel, linked to this address.
+      await denied(invite(gus, "p02@personas.slalomcx.test"), "22023");
+    });
+  });
+
+  it("is for staff only", async () => {
+    await inTx(db, async () => {
+      await denied(invite(jo, "a@example.com"));
+      await denied(invite("nobody", "a@example.com"));
+      await denied(invite(anon, "a@example.com"));
+      await invite(priya, "a@example.com");
+      expect(await q(db, jo, "select public.list_invites()")).toEqual([]);
+      const id = (await q<{ v: { id: string } }>(db, priya, "select public.list_invites() as v"))[0].v.id;
+      await denied(q(db, jo, "select public.cancel_invite($1)", [id]));
+    });
+  });
+
+  it("cancelling takes back the invite and the person it made, but never a claimed one", async () => {
+    await inTx(db, async () => {
+      const i = await invite(gus, "a@example.com");
+      const id = (await q<{ v: { id: string } }>(db, gus, "select public.list_invites() as v"))[0].v.id;
+      await q(db, gus, "select public.cancel_invite($1)", [id]);
+      expect((await q(db, gus, "select public.get_person_by_slug($1) as p", [i.slug]))[0].p).toBeNull();
+      const claimed = (await db.query<{ id: string }>("select id from public.invites where person_id = 'p02'")).rows[0]
+        .id;
+      await denied(q(db, gus, "select public.cancel_invite($1)", [claimed]), "22023");
+    });
+  });
+
+  it("lets Auth create accounts only for invited addresses, then the invite makes them a member", async () => {
+    await inTx(db, async () => {
+      expect(await hook("stranger@example.com")).toMatchObject({ error: { http_code: 403 } });
+      expect(await hook("")).toMatchObject({ error: { http_code: 403 } });
+      // Claimed invites don't count: that address has its account already.
+      expect(await hook("p02@personas.slalomcx.test")).toMatchObject({ error: { http_code: 403 } });
+      const i = await invite(gus, "ada@example.com");
+      expect(await hook("ADA@example.com")).toEqual({});
+
+      const uid = "00000000-0000-4000-8000-00000000ada0";
+      await db.query("insert into auth.users (id, email, email_confirmed_at) values ($1, 'ada@example.com', now())", [
+        uid,
+      ]);
+      expect((await qRaw(db, "authenticated", uid, "select public.claim_invite() as p"))[0].p).toBe(i.personId);
+      expect((await qRaw(db, "authenticated", uid, "select public.is_member() as m"))[0].m).toBe(true);
+      const list = await q<{ v: { claimedAt?: string } }>(db, gus, "select public.list_invites() as v");
+      expect(list[0].v.claimedAt).toBeDefined();
+      expect(await hook("ada@example.com")).toMatchObject({ error: { http_code: 403 } });
+    });
+  });
+
+  it("lets the bootstrap admin's address through", async () => {
+    await inTx(db, async () => {
+      await db.query("insert into public.admin_bootstrap (email) values ('owner@example.com')");
+      expect(await hook("owner@example.com")).toEqual({});
+    });
+  });
+
+  it("keeps the hook away from visitors and members", async () => {
+    const who = await db.query<{ r: string }>(
+      `select r.rolname as r from pg_roles r
+       where r.rolname in ('anon', 'authenticated', 'supabase_auth_admin')
+         and has_function_privilege(r.rolname, 'public.hook_before_user_created(jsonb)', 'execute') order by 1`,
+    );
+    expect(who.rows.map((x) => x.r)).toEqual(["supabase_auth_admin"]);
   });
 });
 

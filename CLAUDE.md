@@ -22,7 +22,7 @@ Owner: Tom Dahl (Senior Director of Market Solutions, Central).
 
 ## Current phase
 
-Phase 0 is built. At Tom's direction (December 2026) the Floor experience and the first interactions were pulled forward from Phases 0b and 1, so the feel could be judged early. Phase 2 is in progress: the editor works on local storage. The Supabase schema, policies, repository, sign-in and image uploads are written and tested on PGlite. They switch on when a build has the Supabase settings, but no Supabase project exists yet. Hosting moved from Lovable to Vercel and Supabase in December 2026. Next is setting those up and checking everything on the dev project. See `docs/NOTES.md` and `docs/SETUP.md`. Update this line when a phase finishes.
+Phase 0 is built. At Tom's direction (December 2026) the Floor experience and the first interactions were pulled forward from Phases 0b and 1, so the feel could be judged early. Phase 2 is in progress: the editor works on local storage. The Supabase schema, policies, repository, sign-in and image uploads are written and tested on PGlite. They switch on when a build has the Supabase settings. Curators and admins invite people at `/invite`. The site is deployed at slalomcx.vercel.app, but no Supabase project exists yet. Hosting moved from Lovable to Vercel and Supabase in December 2026. Next is setting those up and checking everything on the dev project. See `docs/NOTES.md` and `docs/SETUP.md`. Update this line when a phase finishes.
 
 ## Stack
 

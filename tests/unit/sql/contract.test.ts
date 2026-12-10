@@ -257,6 +257,37 @@ describe.each(impls)("%s repository", (_name, run) => {
       await expect(as(jo).savePerson("p02", { role: "" }, jo)).rejects.toThrow();
     }));
 
+  it("lets staff invite someone, keeps them off the Floor for visitors, and cancels", () =>
+    run(async (as) => {
+      const input = {
+        email: "Ada@Example.com",
+        displayName: "Ada Lindqvist",
+        role: "Senior consultant",
+        office: "Chicago",
+        startYear: 2022,
+        capabilities: ["research" as const],
+      };
+      await expect(as(jo).invitePerson(input, jo)).rejects.toBeInstanceOf(PermissionError);
+      const inv = await as(gus).invitePerson(input, gus);
+      expect(inv).toMatchObject({ email: "ada@example.com", displayName: "Ada Lindqvist", slug: "ada-lindqvist" });
+      await expect(as(gus).invitePerson(input, gus)).rejects.toThrow("already has an invite waiting");
+      const second = await as(gus).invitePerson({ ...input, email: "ada2@example.com" }, gus);
+      expect(second.slug).toBe("ada-lindqvist-2");
+
+      const mine = (await as(gus).listInvites(gus)).filter((v) => v.email.endsWith("@example.com"));
+      expect(mine.map((v) => v.email).sort()).toEqual(["ada2@example.com", "ada@example.com"]);
+      expect(await as(jo).listInvites(jo)).toEqual([]);
+      expect(await as(anon).getPersonBySlug("ada-lindqvist", { asViewer: anon })).toBeNull();
+      expect(await as(gus).getPersonBySlug("ada-lindqvist", { asViewer: gus })).toMatchObject({
+        role: "Senior consultant",
+      });
+
+      await expect(as(jo).cancelInvite(inv.id, jo)).rejects.toBeInstanceOf(PermissionError);
+      await as(gus).cancelInvite(inv.id, gus);
+      expect(await as(gus).getPersonBySlug("ada-lindqvist", { asViewer: gus })).toBeNull();
+      expect((await as(gus).listInvites(gus)).some((v) => v.id === inv.id)).toBe(false);
+    }));
+
   it("reads answer themes", () =>
     run(async (as) => {
       expect((await as(anon).listAnswerThemes()).map((t) => t.id).sort()).toEqual(

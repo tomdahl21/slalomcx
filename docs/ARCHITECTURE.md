@@ -196,16 +196,15 @@ Email and password through Supabase, with email confirmation required. Auto-conf
 
 Signing in gives no rights. Rights come from an `Invite` matched to the confirmed email, which creates a row in `UserRole`. A person without an invite can have an account and see the public site, and nothing more.
 
-Two ways to run it. Start with A.
+Invites are sent from the app (December 2026). This replaced inviting everyone by hand from Supabase's Users view:
 
-| | A. Sign-up disabled, invites sent from Supabase | B. Sign-up open, in-app invite list |
-|---|---|---|
-| How it works | Turn off "Allow new users to sign up". A project owner sends invitations or creates users from Supabase's Users view | Anyone can create an account. Only emails on our `Invite` list get rights |
-| Good for | The pilot, 25 to 40 people | 100 or more people, alumni, "pass it on" nominations |
-| Cost | A person with editor access has to invite everyone by hand | Junk accounts. Needs CAPTCHA and a raised email limit |
-| Unknown | | Whether the app can send invitations itself. I couldn't confirm that, so assume it can't |
+- A curator or admin fills in `/invite`. `invite_person()` creates the person and the `Invite` together, staff only.
+- The browser then asks Supabase Auth to email a one-time sign-in link (`signInWithOtp`) with the publishable key. Auth's own invite call needs the service key, which this app never has.
+- That only works with sign-ups switched on, so a **Before User Created** hook (`hook_before_user_created()`) refuses to create an account for any address without an open invite, apart from the bootstrap admin's. Accounts stay invitation only, and junk sign-ups can't happen, so no CAPTCHA is needed.
+- The link lands on `/welcome`, where they choose a password. On sign-in, `claim_invite()` links them to their person and grants `member`.
+- Staff can send again or cancel an unclaimed invite. Cancelling also removes the person it created, if nobody has signed in as them.
 
-Switch to B when A gets tedious. The data model supports both.
+The hook is configured in Supabase's dashboard, not in a migration (docs/SETUP.md, step 2). If it's missing, anyone can create an account. That account still gets nothing, because rights come only from a claimed invite.
 
 ### Roles
 
@@ -311,7 +310,8 @@ If the renderer holds up against this set, it will hold up against the real team
 | Claude Code writes all application code | Decided | One author, one source of truth |
 | Vite, React, TypeScript | Decided | A static build any host can serve |
 | Email sign-in with confirmation, no Microsoft or SSO | Decided | Descoped. SAML stays available later |
-| Sign-up disabled for the pilot, invites from Supabase | Proposed | Switch to open sign-up plus in-app invite list when it gets tedious |
+| Sign-up disabled for the pilot, invites from Supabase | Superseded (December 2026) | Inviting by hand from the dashboard didn't scale past a few testers |
+| Invites from the app | Decided (Tom, December 2026) | `/invite` for curators and admins. One-time sign-in link sent with the publishable key, sign-ups on, a Before User Created hook refusing addresses with no open invite. Calling Auth directly shows whether an address has an account or invite, which Supabase already shows with sign-ups off. The app's own messages still don't. Only `member` is offered, because `trusted` has no effect. Capabilities are chosen at invite time and checked against `capability_ids()`, which a test keeps the same as `src/content/capabilities.ts` |
 | Rights come from invites and roles, not from signing in | Decided | |
 | Permissions enforced in row-level security and SQL functions | Decided | UI checks are hints only |
 | Native scroll-snap, no scroll hijack | Decided | Accessibility and trackpad behavior |
