@@ -338,3 +338,13 @@ test("preview looks exactly like the published panel", async ({ page }) => {
   const published = await panel.screenshot({ animations: "disabled" });
   expect(published.equals(preview)).toBe(true);
 });
+
+test("the sign-in page explains itself in the dev build, and has no accessibility issues", async ({ page }) => {
+  await page.goto("/sign-in");
+  await expect(page.getByRole("heading", { name: "Sign in" })).toBeFocused();
+  await expect(page.getByText("This is the development build.")).toBeVisible();
+  const results = await new AxeBuilder({ page }).analyze();
+  expect(results.violations).toEqual([]);
+  await page.getByRole("link", { name: "Back to everyone", exact: true }).click();
+  await expect(page.locator(".frame")).toBeVisible();
+});

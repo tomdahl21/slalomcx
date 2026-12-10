@@ -4,6 +4,9 @@ import people from "../../../data/seed/people.json";
 import spaces from "../../../data/seed/spaces.json";
 import works from "../../../data/seed/works.json";
 import { createJsonRepository, type Overlay } from "./memory";
+import { createSupabaseRepository } from "./supabase";
+import { authMode } from "@/lib/auth";
+import { backend } from "@/lib/backend";
 import type { Repository } from "./types";
 
 export * from "./types";
@@ -23,17 +26,24 @@ function loadOverlay(): Overlay | undefined {
 }
 
 /**
- * The only way components reach data. `VITE_REPO_DRIVER=json` (phases 0 to 1). Phase 2 adds the
- * Supabase implementation, which calls Lovable Cloud with the signed-in user's session.
+ * The only way components reach data. Supabase (Lovable Cloud) when the app signs in with it, using the
+ * signed-in user's session. Otherwise the JSON repository. `VITE_REPO_DRIVER` overrides the choice.
  *
  * The JSON driver ships all fictional seed data to the browser and filters there, and keeps
  * edits in this browser's localStorage. Fine for a demo with fictional data. Real data is filtered
  * by row-level security and stored in Lovable Cloud, never here.
  */
 export function getRepository(): Repository {
-  const driver = import.meta.env.VITE_REPO_DRIVER ?? "json";
-  if (driver !== "json") throw new Error(`Unknown VITE_REPO_DRIVER "${driver}". Use "json" until Phase 2.`);
-  instance ??= createJsonRepository(
+  if (instance) return instance;
+  // Lovable Cloud when signing in with it. Personas and backend-less builds use the JSON repository.
+  const driver = import.meta.env.VITE_REPO_DRIVER ?? (authMode === "cloud" ? "supabase" : "json");
+  if (driver === "supabase") {
+    if (!backend) throw new Error("VITE_REPO_DRIVER is supabase, but there's no Lovable Cloud client yet.");
+    instance = createSupabaseRepository(backend);
+    return instance;
+  }
+  if (driver !== "json") throw new Error(`Unknown VITE_REPO_DRIVER "${driver}". Use "json" or "supabase".`);
+  instance = createJsonRepository(
     { people, spaces, works, media, answerThemes },
     {
       overlay: loadOverlay(),

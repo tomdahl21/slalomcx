@@ -40,6 +40,13 @@ Second pass:
 
 Not yet: video upload, cropping, touch dragging (touch uses the buttons, so it never fights with scrolling), and a statement on a narrow free block can overflow its box.
 
+## Sign-in (December 2026)
+
+- `/sign-in` (email and password, reset link) and `/welcome` (choose a password after an invite or reset link). A "Sign in" button in the frame for visitors, and "Signed in as … · Sign out" at the bottom for members.
+- Off until Lovable's client exists. In dev the persona switcher still decides who you are.
+- Tested on PGlite with a stand-in for the auth service: members, curators and admins get the right viewer, an account with no invite stays a visitor and is told why, wrong passwords and reset requests never reveal whether an address exists. The form was checked in a throwaway build with a fake client at 1440 and 390, with axe.
+- Not yet tested against real Lovable Cloud auth. Image uploads still store data in the row, so they need the storage work before members upload anything on the dev project.
+
 ## Updates go live (December 2026)
 
 Tom asked for edits to show when he makes an update.

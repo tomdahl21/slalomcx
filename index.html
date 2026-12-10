@@ -9,6 +9,14 @@
   </head>
   <body>
     <div id="root"></div>
+    <script>
+      // An emailed invite or reset link lands with its type in the hash. Note it before the auth
+      // client reads and clears it, so the app can ask for a password next (src/lib/backend.ts).
+      try {
+        var t = /[#&]type=(invite|recovery)\b/.exec(location.hash);
+        if (t) sessionStorage.setItem("slalomcx.authLanding", t[1]);
+      } catch (e) {}
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

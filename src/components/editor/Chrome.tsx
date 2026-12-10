@@ -1,5 +1,6 @@
 import { useId, useState } from "react";
-import { isSignedIn, useViewer } from "@/lib/auth";
+import { Link } from "react-router";
+import { authMode, isSignedIn, useViewer } from "@/lib/auth";
 import type { PanelData } from "@/components/floor/data";
 import { useFloorNav } from "@/components/floor/context";
 import { useEditor } from "./EditorContext";
@@ -31,8 +32,16 @@ function Pending({ pending }: { pending: NonNullable<PanelData["pending"]> }) {
 export function EditEntry({ current }: { current?: PanelData }) {
   const ed = useEditor();
   const nav = useFloorNav();
-  const { viewer } = useViewer();
-  if (!isSignedIn(viewer)) return null;
+  const { viewer, auth } = useViewer();
+  if (!isSignedIn(viewer)) {
+    // Visitors on a site with sign-in get a quiet way in. Signed in with no invite: nothing to edit.
+    if (authMode !== "cloud" || auth?.status !== "signed-out") return null;
+    return (
+      <Link to="/sign-in" className="frame-btn frame-pill">
+        Sign in
+      </Link>
+    );
+  }
   const mine = current && ed.canEdit(current.person.id);
   if (current && ed.pendingReviews.includes(current.person.id)) {
     return (

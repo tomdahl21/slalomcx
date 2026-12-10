@@ -1,7 +1,8 @@
 import { BrowserRouter, Route, Routes } from "react-router";
 import { ViewerProvider } from "@/lib/auth";
 import { MotionProvider } from "@/lib/motion";
-import { PersonaSwitcher } from "@/components/frame/PersonaSwitcher";
+import { AccountBar } from "@/components/frame/PersonaSwitcher";
+import { PasswordGate, SignInPage, WelcomePage } from "@/pages/Account";
 import FloorPage from "@/pages/FloorPage";
 import NotFound from "@/pages/NotFound";
 
@@ -13,10 +14,13 @@ export default function App() {
           <Routes>
             <Route path="/" element={<FloorPage />} />
             <Route path="/people/:slug" element={<FloorPage />} />
+            <Route path="/sign-in" element={<SignInPage />} />
+            <Route path="/welcome" element={<WelcomePage />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
+          <PasswordGate />
+          <AccountBar />
         </BrowserRouter>
-        <PersonaSwitcher />
       </MotionProvider>
     </ViewerProvider>
   );

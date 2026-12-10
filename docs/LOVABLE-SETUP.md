@@ -7,9 +7,9 @@ The database side is already written and tested: `supabase/migrations` holds the
 ## 1. Create the project and connect Git
 
 1. Create a Lovable project with a minimal prompt so the Cloud backend exists. Choose the region deliberately, because it can't change later.
-2. Turn on GitHub sync. This repo has no commits or remote yet, so either push it to a new GitHub repo and connect Lovable to that, or let Lovable create the repo and copy this code in. Tell Claude Code which you chose.
+2. Turn on GitHub sync and connect it to the existing repo, `tomdahl21/slalomcx` (branch `main`).
 3. Don't prompt Lovable to change code. Claude Code writes all application code (CLAUDE.md).
-4. Send Claude Code the paths of the files Lovable generated, usually `src/integrations/supabase/client.ts` and `types.ts`. They get listed in CLAUDE.md as files we never edit.
+4. Send Claude Code the paths of the files Lovable generated, usually `src/integrations/supabase/client.ts` and `types.ts`. They get listed in CLAUDE.md as files we never edit. The app picks up `src/integrations/supabase/client.ts` by itself (`src/lib/backend.ts`), as long as it exports `supabase` and the build has `VITE_SUPABASE_URL`. If the file or export is named differently, say so.
 
 ## 2. Sign-in settings
 
@@ -18,6 +18,9 @@ Under Cloud, Users or Auth settings:
 - Email and password sign-in on.
 - Confirm email on. Auto-confirm off.
 - Disable sign-up on, which is option A in ARCHITECTURE.md. People only get accounts by invitation.
+- Site URL: the address the app is served from.
+- Redirect URLs: add `<site>/welcome` and `http://localhost:4317/welcome`. Invite and password reset links land there, and the app asks for a password.
+- Minimum password length 10, to match the app.
 
 ## 3. Apply the migrations
 
@@ -70,7 +73,7 @@ select public.grant_role('p11', 'admin');
 
 ## What Claude Code does once 1 and 2 are done
 
-- Wire `createSupabaseRepository` in `src/lib/repo/supabase.ts` to the generated client, chosen when `VITE_SUPABASE_URL` is set. The JSON repository stays for tests and the dev persona switcher.
-- Sign-in screens: email and password, confirmation, password reset. On first sign-in, call `claim_invite()` and `bootstrap_admin()`, then build the viewer with `viewerFromSession` (`src/lib/auth/session.ts`).
+- The Supabase repository is wired: with the generated client present and personas off, the app reads and writes Lovable Cloud. The dev persona switcher still uses the JSON repository.
+- Sign-in is built (`/sign-in` and `/welcome`). It turns on by itself when the generated client appears. On each sign-in it calls `claim_invite()` and `bootstrap_admin()`, then reads the person and roles. Check it end to end on the dev project: an invite link, choosing a password, signing in, a reset link, and an account with no invite.
 - Uploads to the `media` bucket at `{personId}/{mediaId}/{file}` with progress shown in place, replacing the data URLs the demo stores in the browser.
 - A short smoke test against the dev project as each persona, to confirm the PGlite results hold on Lovable Cloud.
